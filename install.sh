@@ -25,13 +25,14 @@ EOF
 
 install_to() {
   local target_dir="$1"
-  mkdir -p "$target_dir/assets" "$target_dir/scripts"
+  mkdir -p "$target_dir/references" "$target_dir/assets" "$target_dir/scripts"
   cp "$SCRIPT_DIR/SKILL.md" "$target_dir/SKILL.md"
   cp "$SCRIPT_DIR/README.md" "$target_dir/README.md"
+  cp "$SCRIPT_DIR/references/"*.md "$target_dir/references/"
   cp "$SCRIPT_DIR/assets/template.html" "$target_dir/assets/template.html"
-  cp "$SCRIPT_DIR/scripts/qa_check_pptx.py" "$target_dir/scripts/qa_check_pptx.py"
-  chmod +x "$target_dir/scripts/qa_check_pptx.py"
-  echo "[OK] 已安装 $SKILL_NAME 到: $target_dir"
+  cp "$SCRIPT_DIR/scripts/"*.py "$target_dir/scripts/"
+  chmod +x "$target_dir/scripts/"*.py
+  echo "[OK] 已安装 $SKILL_NAME (v12) 到: $target_dir"
 }
 
 MODE="${1:---all}"
