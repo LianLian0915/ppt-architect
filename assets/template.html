@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>咨询级极简演示文稿母版 (16:9)</title>
+  <style>
+    :root {
+      --bg-canvas: #0f172a;
+      --slide-bg: #ffffff;
+      --slide-bg-subtle: #f8fafc;
+      --slide-dark: #0f172a;
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent: #0f4c81;
+      --accent-light: #e0f2fe;
+      --border-subtle: #e2e8f0;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 舞台与 1280x720 严格锁死容器 */
+    #stage {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      transform-origin: center center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      background: var(--slide-bg);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      padding: 56px 72px 48px 72px;
+      background: var(--slide-bg);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* 深色封面/封底变体 */
+    .slide.dark {
+      background: var(--slide-dark);
+      color: #f8fafc;
+    }
+
+    /* 顶部页眉与行动标题（Action Title） */
+    .slide-header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 20px;
+      margin-bottom: 32px;
+    }
+
+    .kicker {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .slide.dark .kicker {
+      color: #38bdf8;
+    }
+
+    .action-title {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .slide.dark .action-title {
+      color: #ffffff;
+    }
+
+    /* 主体内容网格 */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .grid-45-55 {
+      display: grid;
+      grid-template-columns: 45% 1fr;
+      gap: 48px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    /* 电报体精简要点列表 */
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 19px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 11px;
+      width: 8px;
+      height: 8px;
+      background-color: var(--accent);
+    }
+
+    .bullet-list li strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    /* 三栏大字指标卡（无阴影、极简细边框） */
+    .kpi-card {
+      background: var(--slide-bg-subtle);
+      border-top: 4px solid var(--accent);
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .kpi-value {
+      font-size: 52px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+      font-family: var(--font-mono);
+      margin-bottom: 16px;
+    }
+
+    .kpi-desc {
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    /* 图表与视觉占位容器 */
+    .visual-box {
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      background: var(--slide-bg-subtle);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    /* 对比表格 */
+    .clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 17px;
+    }
+
+    .clean-table th {
+      text-align: left;
+      padding: 16px 20px;
+      border-bottom: 2px solid var(--text-primary);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .clean-table td {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .clean-table tr.highlight td {
+      background: var(--slide-bg-subtle);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* 封面专属排版 */
+    .cover-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+      max-width: 920px;
+    }
+
+    .cover-title {
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #ffffff;
+      margin-bottom: 24px;
+      letter-spacing: -0.02em;
+    }
+
+    .cover-subtitle {
+      font-size: 22px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      margin-bottom: 48px;
+    }
+
+    .cover-meta {
+      font-size: 15px;
+      color: #94a3b8;
+      border-top: 1px solid #334155;
+      padding-top: 20px;
+    }
+
+    /* 底部页脚 */
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 12px;
+    }
+
+    /* 演讲者备注浮层（按 N 键切换） */
+    #notes-panel {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 960px;
+      max-width: 92vw;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      padding: 18px 24px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      font-size: 15px;
+      line-height: 1.6;
+      display: none;
+      z-index: 1000;
+    }
+
+    #notes-panel.visible {
+      display: block;
+    }
+
+    #notes-panel .notes-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #38bdf8;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    /* 打印 / 无损导出 16:9 PDF 专用规则 */
+    @media print {
+      @page {
+        size: 1280px 720px;
+        margin: 0;
+      }
+      body {
+        background: #ffffff;
+        overflow: visible;
+        display: block;
+        width: auto;
+        height: auto;
+      }
+      #stage {
+        transform: none !important;
+        box-shadow: none;
+        width: auto;
+        height: auto;
+      }
+      .slide {
+        position: relative;
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      #notes-panel {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <!-- 版式 1：深色封面页 -->
+    <section class="slide dark active" data-notes="开场直接点明本次汇报的唯一核心决策目标，控制在一分钟内切入正题。">
+      <div class="cover-wrap">
+        <div class="kicker">PROJECT PROPOSAL · 2026</div>
+        <h1 class="cover-title">用一句硬核结论概括本次汇报核心主张</h1>
+        <p class="cover-subtitle">副标题补充关键背景、业务边界或预期达成的主要量化收益</p>
+        <div class="cover-meta">汇报人：团队名称 &nbsp;|&nbsp; 日期：2026-12 &nbsp;|&nbsp; 按 ← → 翻页，按 N 键查看演讲备注</div>
+      </div>
+      <div class="slide-footer">
+        <span>CONFIDENTIAL</span>
+        <span class="page-num">01 / 04</span>
+      </div>
+    </section>
+
+    <!-- 版式 2：三栏指标大字卡（核心结论/业绩/基准对比） -->
+    <section class="slide" data-notes="重点解读第二个指标的拐点原因，说明这是驱动整体方案落地的核心瓶颈。">
+      <div class="slide-header">
+        <div class="kicker">01 · 核心基准现状</div>
+        <h2 class="action-title">新架构使端到端推理延迟降低 62%，同时将误检率压至 0.3% 以下</h2>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">端到端处理耗时</div>
+              <div class="kpi-value">-62%</div>
+            </div>
+            <div class="kpi-desc">单帧平均响应由 85ms 降至 32ms，满足产线高速节拍要求</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">线上综合误检率</div>
+              <div class="kpi-value">0.28%</div>
+            </div>
+            <div class="kpi-desc">引入传统几何规则兜底后，边缘噪声误报下降一个数量级</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">单线硬件部署成本</div>
+              <div class="kpi-value">¥1.4万</div>
+            </div>
+            <div class="kpi-desc">无需高端独立显卡，边缘工控机即可稳定满帧运行</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>数据源：2026 Q4 产线压测基准报告 (N=50,000 样本)</span>
+        <span class="page-num">02 / 04</span>
+      </div>
+    </section>
+
+    <!-- 版式 3：左文右图 45/55（架构拆解/视觉展示） -->
+    <section class="slide" data-notes="左侧只保留四个核心模块，右侧用内联 SVG 或透明底高精图展示数据流向。">
+      <div class="slide-header">
+        <div class="kicker">02 · 系统架构设计</div>
+        <h2 class="action-title">采用“深度模型初筛 + 确定性规则兜底”双引擎架构确保零漏检</h2>
+      </div>
+      <div class="slide-body">
+        <div class="grid-45-55">
+          <ul class="bullet-list">
+            <li><strong>高鲁棒预处理</strong>：动态光照补偿与 ROI 亚像素精定位</li>
+            <li><strong>轻量化异常检测</strong>：无监督模型毫秒级锁定疑似缺陷区域</li>
+            <li><strong>几何规则安全阀</strong>：传统卡尺与椭圆拟合过滤边缘伪影</li>
+            <li><strong>全链路可观测</strong>：异常样本自动落盘并触发异步重训闭环</li>
+          </ul>
+          <div class="visual-box">
+            <!-- 示例内联 SVG 架构图，可替换为实际 SVG 或 assets/ 下的透明 PNG -->
+            <svg width="100%" height="260" viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
+              <rect x="20" y="95" width="110" height="70" rx="4" fill="#ffffff" stroke="#0f4c81" stroke-width="2"/>
+              <text x="75" y="135" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle">图像采集</text>
+              <line x1="130" y1="130" x2="175" y2="130" stroke="#0f4c81" stroke-width="2"/>
+              <polygon points="175,125 185,130 175,135" fill="#0f4c81"/>
+
+              <rect x="185" y="40" width="150" height="70" rx="4" fill="#0f4c81"/>
+              <text x="260" y="80" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">AI 深度检测主干</text>
+
+              <rect x="185" y="150" width="150" height="70" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+              <text x="260" y="190" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle">传统几何规则兜底</text>
+
+              <line x1="335" y1="75" x2="385" y2="120" stroke="#0f4c81" stroke-width="2"/>
+              <line x1="335" y1="185" x2="385" y2="140" stroke="#1e293b" stroke-width="2"/>
+
+              <rect x="390" y="95" width="130" height="70" rx="4" fill="#f8fafc" stroke="#0f4c81" stroke-width="2"/>
+              <text x="455" y="135" font-size="14" font-weight="bold" fill="#0f4c81" text-anchor="middle">联合置信度裁决</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>技术架构图 · 支持直接替换为项目实际 SVG 或 Nano Banana 3 资产</span>
+        <span class="page-num">03 / 04</span>
+      </div>
+    </section>
+
+    <!-- 版式 4：对比决策表（方案选型/行动路线） -->
+    <section class="slide" data-notes="最后引导决策层确认试点产线名单与下周启动时间节点。">
+      <div class="slide-header">
+        <div class="kicker">03 · 落地路径与决策建议</div>
+        <h2 class="action-title">推荐采用分阶段灰度上线策略，首期 4 周即可完成试点产线验证</h2>
+      </div>
+      <div class="slide-body">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th style="width: 18%;">实施阶段</th>
+              <th style="width: 22%;">周期</th>
+              <th style="width: 35%;">核心交付物</th>
+              <th style="width: 25%;">验收门禁标准</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight">
+              <td>Phase 1 · 离线仿真</td>
+              <td>第 1–2 周</td>
+              <td>历史缺陷库回放脚本与阈值标定报告</td>
+              <td>漏检率 = 0%，误检率 &lt; 0.5%</td>
+            </tr>
+            <tr>
+              <td>Phase 2 · 旁路试运行</td>
+              <td>第 3–4 周</td>
+              <td>单工位旁路部署，双系统结果实时比对</td>
+              <td>连续 72 小时无异常崩溃</td>
+            </tr>
+            <tr>
+              <td>Phase 3 · 全线切换</td>
+              <td>第 5–6 周</td>
+              <td>接入 PLC 剔除信号与运维监控看板</td>
+              <td>节拍稳定 ≥ 30 FPS，正式验收</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer">
+        <span>下一步行动：确认试点工位排期与测试样本集权限</span>
+        <span class="page-num">04 / 04</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- 演讲者备注面板 -->
+  <div id="notes-panel">
+    <div class="notes-badge">Speaker Notes（按 N 隐藏）</div>
+    <div id="notes-text"></div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const stage = document.getElementById('stage');
+    const notesPanel = document.getElementById('notes-panel');
+    const notesText = document.getElementById('notes-text');
+    let current = 0;
+
+    function fitStage() {
+      const scaleX = window.innerWidth / 1280;
+      const scaleY = window.innerHeight / 720;
+      const scale = Math.min(scaleX, scaleY);
+      stage.style.transform = `scale(${scale})`;
+    }
+
+    function showSlide(index) {
+      current = Math.max(0, Math.min(index, slides.length - 1));
+      slides.forEach((s, i) => {
+        s.classList.toggle('active', i === current);
+        const pageNum = s.querySelector('.page-num');
+        if (pageNum) {
+          pageNum.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+        }
+      });
+      notesText.textContent = slides[current].dataset.notes || '本页暂无演讲备注。';
+    }
+
+    window.addEventListener('resize', fitStage);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        showSlide(current + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        showSlide(current - 1);
+      } else if (e.key.toLowerCase() === 'n') {
+        notesPanel.classList.toggle('visible');
+      }
+    });
+
+    fitStage();
+    showSlide(0);
+  </script>
+</body>
+</html>
