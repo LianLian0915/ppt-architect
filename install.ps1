@@ -9,9 +9,12 @@ $SkillName = "ppt-architect"
 
 function Install-SkillTo($DestDir) {
     $AssetsDest = Join-Path $DestDir "assets"
+    $ScriptsDest = Join-Path $DestDir "scripts"
     New-Item -ItemType Directory -Force -Path $AssetsDest | Out-Null
+    New-Item -ItemType Directory -Force -Path $ScriptsDest | Out-Null
     Copy-Item -Force (Join-Path $ScriptDir "SKILL.md") (Join-Path $DestDir "SKILL.md")
     Copy-Item -Force (Join-Path $ScriptDir "assets\template.html") (Join-Path $AssetsDest "template.html")
+    Copy-Item -Force (Join-Path $ScriptDir "scripts\qa_check_pptx.py") (Join-Path $ScriptsDest "qa_check_pptx.py")
     Write-Host "[OK] 已安装 $SkillName 到: $DestDir" -ForegroundColor Green
 }
 

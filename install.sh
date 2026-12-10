@@ -19,9 +19,11 @@ EOF
 
 install_to() {
   local target_dir="$1"
-  mkdir -p "$target_dir/assets"
+  mkdir -p "$target_dir/assets" "$target_dir/scripts"
   cp "$SCRIPT_DIR/SKILL.md" "$target_dir/SKILL.md"
   cp "$SCRIPT_DIR/assets/template.html" "$target_dir/assets/template.html"
+  cp "$SCRIPT_DIR/scripts/qa_check_pptx.py" "$target_dir/scripts/qa_check_pptx.py"
+  chmod +x "$target_dir/scripts/qa_check_pptx.py"
   echo "[OK] 已安装 $SKILL_NAME 到: $target_dir"
 }
 
