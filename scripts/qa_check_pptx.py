@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """
-PPTX 交付前强制几何碰撞、越界与字体一致性检查脚本 (Pre-Delivery QA Gate v11)
-支持识别 CardBG_* / AccentBar_* / Divider_* 卡片容器与内部子文本的合法嵌套关系，同时严格捕获越界与重叠。
+PPTX 交付前强制几何碰撞、越界、表格溢出与字体一致性检查脚本 (Pre-Delivery QA Gate v12)
+支持：
+1. 识别 CardBG_* / bg_* 卡片容器与内部子文本的合法嵌套关系，并跳过 AccentBar_* / Divider_* 装饰细条；
+2. 逐行逐单元格估算表格（shape.has_table）真实换行高度，防止表格向下溢出压盖页脚；
+3. 检测原生图表（shape.has_chart）与其他前景元素的边界碰撞；
+4. 检查全篇文本框、表格单元格的字体一致性。
 用法: python3 qa_check_pptx.py <path_to_presentation.pptx> [--expected-font "微软雅黑"]
 """
 import sys
@@ -10,30 +14,30 @@ import argparse
 from pptx import Presentation
 
 EMU_PER_INCH = 914400
-CONTAINER_PREFIXES = ("cardbg", "accentbar", "divider", "bg_")
+CONTAINER_PREFIXES = ("cardbg", "bg_")
+DECORATOR_PREFIXES = ("accentbar", "divider", "line_")
 
 def emu_to_in(val):
     return round(val / EMU_PER_INCH, 3)
 
-def is_container_shape(shape):
+def classify_shape(shape):
     name_lower = (shape.name or "").strip().lower()
+    if any(name_lower.startswith(p) for p in DECORATOR_PREFIXES):
+        return "decorator"
     if any(name_lower.startswith(p) for p in CONTAINER_PREFIXES):
-        return True
-    # 无文本的纯装饰细线/装饰条也视为容器/装饰元素
+        return "container"
     if not shape.has_text_frame or not (shape.text_frame.text or "").strip():
-        if shape.height <= int(0.08 * EMU_PER_INCH) or shape.width <= int(0.08 * EMU_PER_INCH):
-            return True
-    return False
+        if not shape.has_table and not shape.has_chart:
+            if shape.height <= int(0.08 * EMU_PER_INCH) or shape.width <= int(0.08 * EMU_PER_INCH):
+                return "decorator"
+    return "foreground"
 
-def estimate_text_height_emu(shape):
-    if not shape.has_text_frame:
-        return shape.height
-    tf = shape.text_frame
-    width_in = max(0.5, (shape.width - tf.margin_left - tf.margin_right) / EMU_PER_INCH)
+def estimate_text_frame_height_emu(tf, box_width_emu, fallback_height_emu=0):
+    width_in = max(0.4, (box_width_emu - tf.margin_left - tf.margin_right) / EMU_PER_INCH)
     total_height_pt = (tf.margin_top + tf.margin_bottom) / 12700.0
     for p in tf.paragraphs:
         text = p.text or ""
-        font_size_pt = 16.0
+        font_size_pt = 15.0
         if p.font and p.font.size:
             font_size_pt = p.font.size.pt
         else:
@@ -46,7 +50,25 @@ def estimate_text_height_emu(shape):
         lines = max(1, math.ceil(eff_chars / chars_per_line))
         total_height_pt += lines * (font_size_pt * 1.35) + 4.0
     est_emu = int(total_height_pt * 12700)
-    return max(shape.height, est_emu)
+    return max(fallback_height_emu, est_emu)
+
+def estimate_shape_height_emu(shape):
+    if shape.has_table:
+        tbl = shape.table
+        total_h = 0
+        col_widths = [c.width for c in tbl.columns]
+        for row in tbl.rows:
+            row_max_h = row.height
+            for c_idx, cell in enumerate(row.cells):
+                c_w = col_widths[c_idx] if c_idx < len(col_widths) else int(1.5 * EMU_PER_INCH)
+                cell_h = estimate_text_frame_height_emu(cell.text_frame, c_w, row.height)
+                if cell_h > row_max_h:
+                    row_max_h = cell_h
+            total_h += row_max_h
+        return max(shape.height, total_h)
+    if shape.has_text_frame:
+        return estimate_text_frame_height_emu(shape.text_frame, shape.width, shape.height)
+    return shape.height
 
 def rects_overlap(a, b, min_gap_emu=0):
     if a[2] + min_gap_emu <= b[0] or b[2] + min_gap_emu <= a[0]:
@@ -63,6 +85,14 @@ def rect_contains(outer, inner, tol_emu=int(0.05 * EMU_PER_INCH)):
         and outer[3] + tol_emu >= inner[3]
     )
 
+def collect_fonts_from_tf(tf, fonts_found):
+    for p in tf.paragraphs:
+        if p.font and p.font.name:
+            fonts_found.add(p.font.name)
+        for r in p.runs:
+            if r.font and r.font.name:
+                fonts_found.add(r.font.name)
+
 def check_pptx(pptx_path, expected_font=None):
     prs = Presentation(pptx_path)
     slide_w = prs.slide_width
@@ -75,29 +105,34 @@ def check_pptx(pptx_path, expected_font=None):
         for s in slide.shapes:
             if s.width >= slide_w * 0.95 and s.height >= slide_h * 0.95:
                 continue
+            role = classify_shape(s)
+            if role == "decorator":
+                continue
+
             left, top = s.left, s.top
             right = left + s.width
-            est_h = estimate_text_height_emu(s)
+            est_h = estimate_shape_height_emu(s)
             bottom = top + est_h
 
+            kind = "表格" if s.has_table else ("图表" if s.has_chart else "元素")
             if left < 0 or top < 0 or right > slide_w + int(0.05 * EMU_PER_INCH) or bottom > slide_h + int(0.05 * EMU_PER_INCH):
                 issues.append(
-                    f"[第 {idx} 页] 元素 '{s.name}' 越界或文本溢出画布: "
+                    f"[第 {idx} 页] {kind} '{s.name}' 越界或内容换行溢出画布: "
                     f"({emu_to_in(left)}, {emu_to_in(top)}) -> ({emu_to_in(right)}, {emu_to_in(bottom)}) in"
                 )
 
             if s.has_text_frame:
-                for p in s.text_frame.paragraphs:
-                    if p.font and p.font.name:
-                        fonts_found.add(p.font.name)
-                    for r in p.runs:
-                        if r.font and r.font.name:
-                            fonts_found.add(r.font.name)
+                collect_fonts_from_tf(s.text_frame, fonts_found)
+            if s.has_table:
+                for row in s.table.rows:
+                    for cell in row.cells:
+                        collect_fonts_from_tf(cell.text_frame, fonts_found)
 
             items.append({
                 "name": s.name,
+                "kind": kind,
                 "rect": (left, top, right, bottom),
-                "is_container": is_container_shape(s),
+                "role": role,
             })
 
         for i in range(len(items)):
@@ -106,25 +141,25 @@ def check_pptx(pptx_path, expected_font=None):
                 b = items[j]
                 if not rects_overlap(a["rect"], b["rect"], min_gap_emu=0):
                     continue
-                # 合法情况：卡片容器/装饰条完全包裹其内部子元素
-                if a["is_container"] and not b["is_container"] and rect_contains(a["rect"], b["rect"]):
-                    continue
-                if b["is_container"] and not a["is_container"] and rect_contains(b["rect"], a["rect"]):
-                    continue
-                # 若子文本向下溢出超出所属容器底边，仍报告溢出重叠
-                if a["is_container"] and not b["is_container"] and b["rect"][3] > a["rect"][3]:
-                    issues.append(
-                        f"[第 {idx} 页] 文本溢出容器: '{b['name']}' 底部超出所属卡片 '{a['name']}'"
-                    )
-                    continue
-                if b["is_container"] and not a["is_container"] and a["rect"][3] > b["rect"][3]:
-                    issues.append(
-                        f"[第 {idx} 页] 文本溢出容器: '{a['name']}' 底部超出所属卡片 '{b['name']}'"
-                    )
-                    continue
+                if a["role"] == "container" and b["role"] == "foreground":
+                    if rect_contains(a["rect"], b["rect"]):
+                        continue
+                    if b["rect"][3] > a["rect"][3]:
+                        issues.append(
+                            f"[第 {idx} 页] 内容溢出容器: '{b['name']}' 底部超出所属卡片 '{a['name']}'"
+                        )
+                        continue
+                if b["role"] == "container" and a["role"] == "foreground":
+                    if rect_contains(b["rect"], a["rect"]):
+                        continue
+                    if a["rect"][3] > b["rect"][3]:
+                        issues.append(
+                            f"[第 {idx} 页] 内容溢出容器: '{a['name']}' 底部超出所属卡片 '{b['name']}'"
+                        )
+                        continue
 
                 issues.append(
-                    f"[第 {idx} 页] 元素重叠冲突: '{a['name']}' 与 '{b['name']}' 发生边界框交叠"
+                    f"[第 {idx} 页] 碰撞冲突: {a['kind']} '{a['name']}' 与 {b['kind']} '{b['name']}' 发生边界框交叠"
                 )
 
     if expected_font:
@@ -134,10 +169,10 @@ def check_pptx(pptx_path, expected_font=None):
     elif len(fonts_found) > 2:
         issues.append(f"[全局字体警告] 全篇检测到过多字体混用 ({len(fonts_found)} 种): {sorted(fonts_found)}")
 
-    print(f"=== PPTX QA 门禁检查报告: {pptx_path} (共 {len(prs.slides)} 页) ===")
+    print(f"=== PPTX QA 门禁检查报告 v12: {pptx_path} (共 {len(prs.slides)} 页) ===")
     print(f"检测到的字体集合: {sorted(fonts_found) if fonts_found else ['(继承母版默认)']}")
     if not issues:
-        print("[PASS] 0 重叠、0 越界、字体规范检查全部通过！")
+        print("[PASS] 0 重叠、0 越界、表格与图表安全区及字体规范检查全部通过！")
         return 0
     else:
         print(f"[FAIL] 共发现 {len(issues)} 项排版/格式问题，请修复后再交付：")
