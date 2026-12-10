@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>咨询级极简演示文稿母版 (16:9 · 含全局目录与统一排版规范)</title>
+  <title>咨询级极简演示文稿母版 (16:9 · 含全局目录、配图容器与统一排版规范)</title>
   <style>
     :root {
       --bg-canvas: #0f172a;
@@ -229,16 +229,31 @@
       color: var(--text-secondary);
     }
 
+    /* 图表与透明背景概念配图专用防拉伸容器 */
     .visual-box {
       width: 100%;
       height: 100%;
       min-height: 360px;
+      max-height: 440px;
       background: var(--slide-bg-subtle);
       border: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
+      overflow: hidden;
+    }
+
+    .visual-box.transparent-stage {
+      background: transparent;
+      border: none;
+      padding: 8px;
+    }
+
+    .visual-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
     }
 
     .clean-table {
@@ -462,7 +477,7 @@
       </div>
     </section>
 
-    <section class="slide" data-notes="左侧只保留四个核心模块，右侧为纯矢量内联 SVG 架构图，支持无损缩放与单独导出编辑。">
+    <section class="slide" data-notes="左侧只保留四个核心模块，右侧可放全矢量内联 SVG 架构图，或替换为 Nano Banana 3 生成的透明背景概念插画。">
       <div class="slide-header">
         <div class="kicker">02 · 系统架构设计</div>
         <h2 class="action-title">采用“深度模型初筛 + 确定性规则兜底”双引擎架构确保零漏检</h2>
@@ -498,7 +513,7 @@
         </div>
       </div>
       <div class="slide-footer">
-        <span>全矢量内联 SVG 架构图 · 可直接导出为 .svg 拖入 Figma / PowerPoint 拆解编辑</span>
+        <span>全矢量内联 SVG 架构图 · 也可使用 .visual-box.transparent-stage 无边框嵌入透明背景配图</span>
         <span class="page-num">04 / 05</span>
       </div>
     </section>
