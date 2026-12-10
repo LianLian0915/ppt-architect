@@ -1,6 +1,6 @@
 # PPT Architect Skill（咨询级无“AI味”演示文稿技能包）
 
-专为 **Google Antigravity (agy)** 与 **OpenAI Codex CLI** 设计的标准化 Agent Skill。通过固化“行动标题（Action Title）+ 电报体字数限制 + 高留白 16:9 现代网格母版 + 全矢量可编辑图表规范”工作流，彻底消除大模型制作 PPT 时常见的套话泛滥与廉价模板感。
+专为 **Google Antigravity (agy)** 与 **OpenAI Codex CLI** 设计的标准化 Agent Skill。通过固化 **“先生成 HTML 排版定稿与逐页自检 → 再转化输出可编辑原生矢量 PPTX”** 的强制流水线，并内置**强制全局目录页（Agenda）**与**全篇字体/字号/配色强统一规范**，彻底消除大模型制作 PPT 时常见的格式割裂、缺少目录导航与廉价模板感。
 
 ---
 
@@ -8,12 +8,12 @@
 
 ```text
 ppt-architect/
-├── SKILL.md              # Agent 技能核心指令与四阶段工作流规范（含全矢量图表铁律）
+├── SKILL.md              # Agent 技能核心指令与强制五步流水线（含全局字体锁定与强制目录规范）
 ├── install.sh            # macOS / Linux 一键安装脚本
 ├── install.ps1           # Windows PowerShell 一键安装脚本
 ├── README.md             # 安装与使用说明文档
 └── assets/
-    └── template.html     # 标准 1280×720 (16:9) 极简咨询风 HTML 演示母版
+    └── template.html     # 标准 1280×720 (16:9) 极简咨询风 HTML 演示母版（内置全局目录页版式）
 ```
 
 ---
@@ -54,37 +54,32 @@ chmod +x install.sh
 .\install.ps1 -Target project
 ```
 
----
-
-## 二、 在 agy / Codex 中的使用方式
-
-安装完成后，新建或重启对话，直接通过自然语言调用即可：
-
-### 场景 1：默认生成现代 HTML 演示工程（全矢量 SVG 图表）
-> “使用 `ppt-architect` 技能，读取工作区里的 `docs/architecture.md` 和 `results/benchmark.csv`，为我生成一份 10 页的技术架构评审演示文稿，输出为 `slides/review.html`。”
-
-### 场景 2：直接生成可在 Office 中二次编辑原生矢量图表的 `.pptx`
-> “使用 `ppt-architect` 技能，读取 `results/benchmark.csv`，为我生成一份可编辑的 `slides/review.pptx`，要求所有数据图表使用原生可编辑矢量图表。”
-
-### 场景 3：从零规划商业/立项汇报（触发意图对齐）
-> “调用 `ppt-architect`，帮我准备一份面向管理层的产线自动化改造立项汇报。”
-> *(Agent 会先向你提出 3~4 个澄清问题确认听众、核心结论、指标与交付格式偏好，确认后再输出逐页脚本并生成页面。)*
-
-### 场景 4：局部迭代修改单页版式或矢量图表
-> “按 `ppt-architect` 规范，把 `slides/review.html` 的第 3 页拆成两页，左侧放系统架构 SVG 图，右侧只保留 3 个核心指标，其他页面保持不变。”
+> **沙盒 / 只读目录提示**：若在部分云端沙盒或受限环境中遇到技能目录只读（如无法写入 `/home/agent`）导致持久化安装失败，可将本目录直接放入当前项目工作区的 `.codex/skills/ppt-architect/` 或 `.agent/skills/ppt-architect/`，或在对话中直接引用本仓库的 `SKILL.md` 执行；技能已内置降级指引，会将所有中间与最终产物输出到当前可写工作目录。
 
 ---
 
-## 三、 全矢量图表修改与二次编辑说明
+## 二、 核心强化规范说明
 
-本技能包已禁用静态 PNG/JPG 位图插表，确保两种交付形态均可无损修改矢量图表：
+1. **强制全局目录页（Mandatory Agenda / TOC）**：
+   - 凡总页数 **≥ 5 页**的演示文稿，**第 2 页固定为全局目录页**，清晰列出 3~5 个一级逻辑章节编号（`01`、`02`、`03`…），并与后续正文页顶部角标严格一一对应。
+2. **全局字体与视觉格式强统一（Global Style Lock）**：
+   - 全篇所有页面、文本框、表格单元格与原生图表的字体家族、字号阶梯（主标题 `26–28pt`、角标 `11–12pt`、正文 `16–18pt`、页脚 `10–11pt`）与页边距强制锁定一致。
+   - 若基于已有 `.pptx` 模板或文档改写，系统会先提取原文件的主体字体、字号与色板并全篇强制对齐，杜绝跨页字体跳变。
+3. **强制五步流水线（先 HTML 后 PPTX）**：
+   - 读取资料与意图对齐 → 输出含目录的逐页脚本（`outline.md`） → 生成 `1280×720` HTML 并完成逐页排版与格式一致性自检 → 按需导出含原生可编辑矢量图表的 `.pptx` → 最终核对汇报。
 
-1. **HTML 交付模式（默认）**：
-   - 所有图表均由**内联 `<svg>`** 或 **ECharts (`renderer: 'svg'`)** 生成，支持直接通过对话修改节点坐标、样式与数据。
-   - 若需在设计软件或 Office 中精修，可将 `<svg>...</svg>` 保存为 `.svg` 文件，拖入 **Figma、Illustrator、PowerPoint 或 WPS** 后右键选择 **“转换为形状”**，即可拆解为独立矢量元素编辑。
-2. **`.pptx` 交付模式**：
-   - 数据图表强制通过 `python-pptx` 原生 `add_chart()` 接口生成，在 PowerPoint / WPS 中打开后可直接右键 **“编辑数据”** 修改数值与样式。
-   - 架构图与流程图优先由原生矢量形状或独立 `.svg` 嵌入生成，同样支持在 Office 中直接拆解拖拽。
+---
+
+## 三、 在 agy / Codex 中的使用方式
+
+### 场景 1：先出 HTML 排版定稿，再导出可编辑 PPTX
+> “使用 `ppt-architect` 技能，读取工作区里的 `docs/architecture.md` 和 `results/benchmark.csv`，先生成并优化 `slides/deck.html` 排版，再导出可编辑的 `slides/deck.pptx`。”
+
+### 场景 2：基于已有模板整合内容并强制统一全篇格式
+> “使用 `ppt-architect` 技能，读取当前目录的 `template.pptx` 和需求文档，保持原模板的字体与色板规范，补全全局目录页，先出 HTML 预览优化后再导出 `slides/final.pptx`。”
+
+### 场景 3：局部迭代修改单页版式或矢量图表
+> “按 `ppt-architect` 规范，修改 `slides/deck.html` 的第 4 页布局并同步更新 `slides/deck.pptx`。”
 
 ---
 

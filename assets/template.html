@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>咨询级极简演示文稿母版 (16:9)</title>
+  <title>咨询级极简演示文稿母版 (16:9 · 含全局目录与统一排版规范)</title>
   <style>
     :root {
       --bg-canvas: #0f172a;
@@ -16,7 +16,8 @@
       --accent: #0f4c81;
       --accent-light: #e0f2fe;
       --border-subtle: #e2e8f0;
-      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", "Segoe UI", sans-serif;
+      /* 全局锁定单一字体家族，禁止跨页混杂 */
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
@@ -24,11 +25,11 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: var(--font-sans);
     }
 
     body {
       background-color: var(--bg-canvas);
-      font-family: var(--font-sans);
       color: var(--text-primary);
       overflow: hidden;
       width: 100vw;
@@ -72,7 +73,7 @@
       color: #f8fafc;
     }
 
-    /* 顶部页眉与行动标题（Action Title） */
+    /* 顶部页眉与行动标题（全篇字号与间距严格锁定） */
     .slide-header {
       border-bottom: 1px solid var(--border-subtle);
       padding-bottom: 20px;
@@ -110,6 +111,44 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
+    }
+
+    /* 全局目录页（Agenda / TOC）专用排版 */
+    .agenda-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px 56px;
+      align-items: start;
+    }
+
+    .agenda-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .agenda-num {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+      min-width: 44px;
+    }
+
+    .agenda-content h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .agenda-content p {
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--text-secondary);
     }
 
     .grid-2 {
@@ -345,7 +384,7 @@
 </head>
 <body>
   <div id="stage">
-    <!-- 版式 1：深色封面页 -->
+    <!-- 第 1 页：深色封面页 -->
     <section class="slide dark active" data-notes="开场直接点明本次汇报的唯一核心决策目标，控制在一分钟内切入正题。">
       <div class="cover-wrap">
         <div class="kicker">PROJECT PROPOSAL · 2026</div>
@@ -355,11 +394,55 @@
       </div>
       <div class="slide-footer">
         <span>CONFIDENTIAL</span>
-        <span class="page-num">01 / 04</span>
+        <span class="page-num">01 / 05</span>
       </div>
     </section>
 
-    <!-- 版式 2：三栏指标大字卡（核心结论/业绩/基准对比） -->
+    <!-- 第 2 页：强制全局目录页（Agenda / TOC） -->
+    <section class="slide" data-notes="总页数 ≥ 5 页时必须保留此目录页，向听众建立清晰的四段式结构预期。">
+      <div class="slide-header">
+        <div class="kicker">AGENDA · 核心议程</div>
+        <h2 class="action-title">本次汇报围绕现状基准、双引擎架构、灰度路径与资源决策展开</h2>
+      </div>
+      <div class="slide-body">
+        <div class="agenda-grid">
+          <div class="agenda-item">
+            <div class="agenda-num">01</div>
+            <div class="agenda-content">
+              <h3>核心基准现状与瓶颈</h3>
+              <p>量化对比当前产线延迟、误检率与单线硬件成本边界</p>
+            </div>
+          </div>
+          <div class="agenda-item">
+            <div class="agenda-num">02</div>
+            <div class="agenda-content">
+              <h3>混合双引擎系统架构</h3>
+              <p>深度检测初筛结合确定性几何规则兜底，实现零漏检闭环</p>
+            </div>
+          </div>
+          <div class="agenda-item">
+            <div class="agenda-num">03</div>
+            <div class="agenda-content">
+              <h3>三阶段灰度上线路径</h3>
+              <p>从离线仿真、旁路试运行到全线切换的 6 周里程碑门禁</p>
+            </div>
+          </div>
+          <div class="agenda-item">
+            <div class="agenda-num">04</div>
+            <div class="agenda-content">
+              <h3>预期收益与立项资源诉求</h3>
+              <p>单线投资回报周期测算及需管理层拍板的试点工位排期</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>结构导航 · 章节编号与后续正文页角标一一对应</span>
+        <span class="page-num">02 / 05</span>
+      </div>
+    </section>
+
+    <!-- 第 3 页：三栏指标大字卡（对应目录 01） -->
     <section class="slide" data-notes="重点解读第二个指标的拐点原因，说明这是驱动整体方案落地的核心瓶颈。">
       <div class="slide-header">
         <div class="kicker">01 · 核心基准现状</div>
@@ -392,11 +475,11 @@
       </div>
       <div class="slide-footer">
         <span>数据源：2026 Q4 产线压测基准报告 (N=50,000 样本)</span>
-        <span class="page-num">02 / 04</span>
+        <span class="page-num">03 / 05</span>
       </div>
     </section>
 
-    <!-- 版式 3：左文右图 45/55（全矢量内联 SVG 架构拆解） -->
+    <!-- 第 4 页：左文右图 45/55（对应目录 02 · 全矢量内联 SVG） -->
     <section class="slide" data-notes="左侧只保留四个核心模块，右侧为纯矢量内联 SVG 架构图，支持无损缩放与单独导出编辑。">
       <div class="slide-header">
         <div class="kicker">02 · 系统架构设计</div>
@@ -434,11 +517,11 @@
       </div>
       <div class="slide-footer">
         <span>全矢量内联 SVG 架构图 · 可直接导出为 .svg 拖入 Figma / PowerPoint 拆解编辑</span>
-        <span class="page-num">03 / 04</span>
+        <span class="page-num">04 / 05</span>
       </div>
     </section>
 
-    <!-- 版式 4：对比决策表（方案选型/行动路线） -->
+    <!-- 第 5 页：对比决策表（对应目录 03 & 04） -->
     <section class="slide" data-notes="最后引导决策层确认试点产线名单与下周启动时间节点。">
       <div class="slide-header">
         <div class="kicker">03 · 落地路径与决策建议</div>
@@ -478,7 +561,7 @@
       </div>
       <div class="slide-footer">
         <span>下一步行动：确认试点工位排期与测试样本集权限</span>
-        <span class="page-num">04 / 04</span>
+        <span class="page-num">05 / 05</span>
       </div>
     </section>
   </div>
