@@ -1,6 +1,8 @@
 param(
     [ValidateSet("all", "agy", "codex", "project")]
-    [string]$Target = "all"
+    [string]$Target = "all",
+    [string]$AgySkillsDir = $(Join-Path $HOME ".gemini\config\skills"),
+    [string]$CodexSkillsDir = $(Join-Path $HOME ".codex\skills")
 )
 
 $ErrorActionPreference = "Stop"
@@ -13,6 +15,7 @@ function Install-SkillTo($DestDir) {
     New-Item -ItemType Directory -Force -Path $AssetsDest | Out-Null
     New-Item -ItemType Directory -Force -Path $ScriptsDest | Out-Null
     Copy-Item -Force (Join-Path $ScriptDir "SKILL.md") (Join-Path $DestDir "SKILL.md")
+    Copy-Item -Force (Join-Path $ScriptDir "README.md") (Join-Path $DestDir "README.md")
     Copy-Item -Force (Join-Path $ScriptDir "assets\template.html") (Join-Path $AssetsDest "template.html")
     Copy-Item -Force (Join-Path $ScriptDir "scripts\qa_check_pptx.py") (Join-Path $ScriptsDest "qa_check_pptx.py")
     Write-Host "[OK] 已安装 $SkillName 到: $DestDir" -ForegroundColor Green
@@ -20,18 +23,18 @@ function Install-SkillTo($DestDir) {
 
 switch ($Target) {
     "agy" {
-        Install-SkillTo (Join-Path $HOME ".gemini\antigravity\skills\$SkillName")
+        Install-SkillTo (Join-Path $AgySkillsDir $SkillName)
     }
     "codex" {
-        Install-SkillTo (Join-Path $HOME ".codex\skills\$SkillName")
+        Install-SkillTo (Join-Path $CodexSkillsDir $SkillName)
     }
     "project" {
         Install-SkillTo (Join-Path (Get-Location) ".agent\skills\$SkillName")
         Install-SkillTo (Join-Path (Get-Location) ".codex\skills\$SkillName")
     }
     "all" {
-        Install-SkillTo (Join-Path $HOME ".gemini\antigravity\skills\$SkillName")
-        Install-SkillTo (Join-Path $HOME ".codex\skills\$SkillName")
+        Install-SkillTo (Join-Path $AgySkillsDir $SkillName)
+        Install-SkillTo (Join-Path $CodexSkillsDir $SkillName)
     }
 }
 

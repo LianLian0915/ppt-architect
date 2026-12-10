@@ -28,7 +28,7 @@ ppt-architect/
 ```bash
 chmod +x install.sh
 
-# 默认：同时全局安装到 Antigravity (~/.gemini/antigravity/skills) 和 Codex (~/.codex/skills)
+# 默认：同时全局安装到 Antigravity (~/.gemini/config/skills/ppt-architect) 和 Codex (~/.codex/skills/ppt-architect)
 ./install.sh
 
 # 仅安装到 Antigravity
@@ -43,7 +43,7 @@ chmod +x install.sh
 
 ### 2. Windows (PowerShell)
 ```powershell
-# 默认：同时全局安装到 Antigravity 和 Codex
+# 默认：同时全局安装到 Antigravity (~/.gemini/config/skills/ppt-architect) 和 Codex (~/.codex/skills/ppt-architect)
 .\install.ps1
 
 # 仅安装到 Antigravity
@@ -56,7 +56,9 @@ chmod +x install.sh
 .\install.ps1 -Target project
 ```
 
-> **只读目录或受限环境提示**：若遇到技能目录只读（如无法写入 `/home/agent`）导致持久化安装失败，可将本目录直接放入当前项目工作区的 `.codex/skills/ppt-architect/` 或 `.agent/skills/ppt-architect/`，或在对话中直接引用本仓库的 `SKILL.md` 执行；技能已内置降级指引，会将所有中间与最终产物输出到当前可写工作目录。
+> **自定义路径与只读目录提示**：
+> - 如需指定其他 Antigravity 技能目录，可在 macOS/Linux 下传入 `AGY_SKILLS_DIR=/你的路径 ./install.sh --agy`，或在 Windows 下传入 `-AgySkillsDir "你的路径"`。
+> - 若遇到技能目录只读（如受限沙盒）导致持久化安装失败，可将本目录直接放入当前项目工作区的 `.codex/skills/ppt-architect/` 或 `.agent/skills/ppt-architect/`，或在对话中直接引用本仓库的 `SKILL.md` 执行。
 
 ---
 
@@ -84,5 +86,5 @@ chmod +x install.sh
 - **无损导出 16:9 PDF**：在 Chrome / Edge 中打开 HTML，按 `Ctrl+P` / `Cmd+P` 选择 **“另存为 PDF”**，勾选 **“背景图形”**，边距选 **“无”**。
 - **手动运行 PPTX 防重叠与字体检测**：
   ```bash
-  python3 scripts/qa_check_pptx.py slides/merged.pptx --expected-font "微软雅黑"
+  python3 ~/.gemini/config/skills/ppt-architect/scripts/qa_check_pptx.py slides/merged.pptx --expected-font "微软雅黑"
   ```

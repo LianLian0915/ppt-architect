@@ -3,17 +3,23 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_NAME="ppt-architect"
+AGY_SKILLS_BASE="${AGY_SKILLS_DIR:-$HOME/.gemini/config/skills}"
+CODEX_SKILLS_BASE="${CODEX_HOME:-$HOME/.codex}/skills"
 
 usage() {
   cat <<EOF
 用法: ./install.sh [选项]
 
 选项:
-  --agy         全局安装到 Google Antigravity (~/.gemini/antigravity/skills/$SKILL_NAME)
-  --codex       全局安装到 OpenAI Codex CLI (~/.codex/skills/$SKILL_NAME)
+  --agy         全局安装到 Google Antigravity ($AGY_SKILLS_BASE/$SKILL_NAME)
+  --codex       全局安装到 OpenAI Codex CLI ($CODEX_SKILLS_BASE/$SKILL_NAME)
   --project     安装到当前工作目录 (.agent/skills/$SKILL_NAME 与 .codex/skills/$SKILL_NAME)
   --all         同时全局安装到 Antigravity 与 Codex（默认）
   -h, --help    显示帮助信息
+
+环境变量覆盖:
+  AGY_SKILLS_DIR   自定义 Antigravity 全局技能目录（默认: ~/.gemini/config/skills）
+  CODEX_HOME       自定义 Codex 主目录（默认: ~/.codex）
 EOF
 }
 
@@ -21,6 +27,7 @@ install_to() {
   local target_dir="$1"
   mkdir -p "$target_dir/assets" "$target_dir/scripts"
   cp "$SCRIPT_DIR/SKILL.md" "$target_dir/SKILL.md"
+  cp "$SCRIPT_DIR/README.md" "$target_dir/README.md"
   cp "$SCRIPT_DIR/assets/template.html" "$target_dir/assets/template.html"
   cp "$SCRIPT_DIR/scripts/qa_check_pptx.py" "$target_dir/scripts/qa_check_pptx.py"
   chmod +x "$target_dir/scripts/qa_check_pptx.py"
@@ -31,18 +38,18 @@ MODE="${1:---all}"
 
 case "$MODE" in
   --agy)
-    install_to "$HOME/.gemini/antigravity/skills/$SKILL_NAME"
+    install_to "$AGY_SKILLS_BASE/$SKILL_NAME"
     ;;
   --codex)
-    install_to "$HOME/.codex/skills/$SKILL_NAME"
+    install_to "$CODEX_SKILLS_BASE/$SKILL_NAME"
     ;;
   --project)
     install_to "$(pwd)/.agent/skills/$SKILL_NAME"
     install_to "$(pwd)/.codex/skills/$SKILL_NAME"
     ;;
   --all)
-    install_to "$HOME/.gemini/antigravity/skills/$SKILL_NAME"
-    install_to "$HOME/.codex/skills/$SKILL_NAME"
+    install_to "$AGY_SKILLS_BASE/$SKILL_NAME"
+    install_to "$CODEX_SKILLS_BASE/$SKILL_NAME"
     ;;
   -h|--help)
     usage
