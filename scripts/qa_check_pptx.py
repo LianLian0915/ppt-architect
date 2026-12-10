@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-PPTX 交付前强制几何碰撞、越界与字体一致性检查脚本 (Pre-Delivery QA Gate)
+PPTX 交付前强制几何碰撞、越界与字体一致性检查脚本 (Pre-Delivery QA Gate v11)
+支持识别 CardBG_* / AccentBar_* / Divider_* 卡片容器与内部子文本的合法嵌套关系，同时严格捕获越界与重叠。
 用法: python3 qa_check_pptx.py <path_to_presentation.pptx> [--expected-font "微软雅黑"]
 """
 import sys
@@ -9,9 +10,20 @@ import argparse
 from pptx import Presentation
 
 EMU_PER_INCH = 914400
+CONTAINER_PREFIXES = ("cardbg", "accentbar", "divider", "bg_")
 
 def emu_to_in(val):
     return round(val / EMU_PER_INCH, 3)
+
+def is_container_shape(shape):
+    name_lower = (shape.name or "").strip().lower()
+    if any(name_lower.startswith(p) for p in CONTAINER_PREFIXES):
+        return True
+    # 无文本的纯装饰细线/装饰条也视为容器/装饰元素
+    if not shape.has_text_frame or not (shape.text_frame.text or "").strip():
+        if shape.height <= int(0.08 * EMU_PER_INCH) or shape.width <= int(0.08 * EMU_PER_INCH):
+            return True
+    return False
 
 def estimate_text_height_emu(shape):
     if not shape.has_text_frame:
@@ -43,6 +55,14 @@ def rects_overlap(a, b, min_gap_emu=0):
         return False
     return True
 
+def rect_contains(outer, inner, tol_emu=int(0.05 * EMU_PER_INCH)):
+    return (
+        outer[0] - tol_emu <= inner[0]
+        and outer[1] - tol_emu <= inner[1]
+        and outer[2] + tol_emu >= inner[2]
+        and outer[3] + tol_emu >= inner[3]
+    )
+
 def check_pptx(pptx_path, expected_font=None):
     prs = Presentation(pptx_path)
     slide_w = prs.slide_width
@@ -51,7 +71,7 @@ def check_pptx(pptx_path, expected_font=None):
     fonts_found = set()
 
     for idx, slide in enumerate(prs.slides, start=1):
-        boxes = []
+        items = []
         for s in slide.shapes:
             if s.width >= slide_w * 0.95 and s.height >= slide_h * 0.95:
                 continue
@@ -74,16 +94,38 @@ def check_pptx(pptx_path, expected_font=None):
                         if r.font and r.font.name:
                             fonts_found.add(r.font.name)
 
-            boxes.append((s.name, (left, top, right, bottom)))
+            items.append({
+                "name": s.name,
+                "rect": (left, top, right, bottom),
+                "is_container": is_container_shape(s),
+            })
 
-        for i in range(len(boxes)):
-            for j in range(i + 1, len(boxes)):
-                name_a, rect_a = boxes[i]
-                name_b, rect_b = boxes[j]
-                if rects_overlap(rect_a, rect_b, min_gap_emu=0):
+        for i in range(len(items)):
+            for j in range(i + 1, len(items)):
+                a = items[i]
+                b = items[j]
+                if not rects_overlap(a["rect"], b["rect"], min_gap_emu=0):
+                    continue
+                # 合法情况：卡片容器/装饰条完全包裹其内部子元素
+                if a["is_container"] and not b["is_container"] and rect_contains(a["rect"], b["rect"]):
+                    continue
+                if b["is_container"] and not a["is_container"] and rect_contains(b["rect"], a["rect"]):
+                    continue
+                # 若子文本向下溢出超出所属容器底边，仍报告溢出重叠
+                if a["is_container"] and not b["is_container"] and b["rect"][3] > a["rect"][3]:
                     issues.append(
-                        f"[第 {idx} 页] 元素重叠冲突: '{name_a}' 与 '{name_b}' 发生边界框交叠"
+                        f"[第 {idx} 页] 文本溢出容器: '{b['name']}' 底部超出所属卡片 '{a['name']}'"
                     )
+                    continue
+                if b["is_container"] and not a["is_container"] and a["rect"][3] > b["rect"][3]:
+                    issues.append(
+                        f"[第 {idx} 页] 文本溢出容器: '{a['name']}' 底部超出所属卡片 '{b['name']}'"
+                    )
+                    continue
+
+                issues.append(
+                    f"[第 {idx} 页] 元素重叠冲突: '{a['name']}' 与 '{b['name']}' 发生边界框交叠"
+                )
 
     if expected_font:
         unexpected = [f for f in fonts_found if f != expected_font]
