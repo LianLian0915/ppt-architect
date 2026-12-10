@@ -396,8 +396,8 @@
       </div>
     </section>
 
-    <!-- 版式 3：左文右图 45/55（架构拆解/视觉展示） -->
-    <section class="slide" data-notes="左侧只保留四个核心模块，右侧用内联 SVG 或透明底高精图展示数据流向。">
+    <!-- 版式 3：左文右图 45/55（全矢量内联 SVG 架构拆解） -->
+    <section class="slide" data-notes="左侧只保留四个核心模块，右侧为纯矢量内联 SVG 架构图，支持无损缩放与单独导出编辑。">
       <div class="slide-header">
         <div class="kicker">02 · 系统架构设计</div>
         <h2 class="action-title">采用“深度模型初筛 + 确定性规则兜底”双引擎架构确保零漏检</h2>
@@ -411,7 +411,6 @@
             <li><strong>全链路可观测</strong>：异常样本自动落盘并触发异步重训闭环</li>
           </ul>
           <div class="visual-box">
-            <!-- 示例内联 SVG 架构图，可替换为实际 SVG 或 assets/ 下的透明 PNG -->
             <svg width="100%" height="260" viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
               <rect x="20" y="95" width="110" height="70" rx="4" fill="#ffffff" stroke="#0f4c81" stroke-width="2"/>
               <text x="75" y="135" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle">图像采集</text>
@@ -434,7 +433,7 @@
         </div>
       </div>
       <div class="slide-footer">
-        <span>技术架构图 · 支持直接替换为项目实际 SVG 或 Nano Banana 3 资产</span>
+        <span>全矢量内联 SVG 架构图 · 可直接导出为 .svg 拖入 Figma / PowerPoint 拆解编辑</span>
         <span class="page-num">03 / 04</span>
       </div>
     </section>
