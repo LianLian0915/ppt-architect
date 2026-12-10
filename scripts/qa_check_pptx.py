@@ -7,7 +7,6 @@ import sys
 import math
 import argparse
 from pptx import Presentation
-from pptx.util import Emu
 
 EMU_PER_INCH = 914400
 
@@ -30,7 +29,6 @@ def estimate_text_height_emu(shape):
                 if r.font and r.font.size:
                     font_size_pt = r.font.size.pt
                     break
-        # 粗略估算中文字符宽度 ~ 1.0 * font_size_pt，英文 ~ 0.55 * font_size_pt
         eff_chars = sum(1.0 if ord(c) > 127 else 0.55 for c in text)
         chars_per_line = max(1.0, (width_in * 72.0) / font_size_pt)
         lines = max(1, math.ceil(eff_chars / chars_per_line))
@@ -39,7 +37,6 @@ def estimate_text_height_emu(shape):
     return max(shape.height, est_emu)
 
 def rects_overlap(a, b, min_gap_emu=0):
-    # a, b = (left, top, right, bottom)
     if a[2] + min_gap_emu <= b[0] or b[2] + min_gap_emu <= a[0]:
         return False
     if a[3] + min_gap_emu <= b[1] or b[3] + min_gap_emu <= a[1]:
@@ -56,7 +53,6 @@ def check_pptx(pptx_path, expected_font=None):
     for idx, slide in enumerate(prs.slides, start=1):
         boxes = []
         for s in slide.shapes:
-            # 跳过全屏背景底板
             if s.width >= slide_w * 0.95 and s.height >= slide_h * 0.95:
                 continue
             left, top = s.left, s.top
@@ -64,14 +60,12 @@ def check_pptx(pptx_path, expected_font=None):
             est_h = estimate_text_height_emu(s)
             bottom = top + est_h
 
-            # 1. 越界检测
             if left < 0 or top < 0 or right > slide_w + int(0.05 * EMU_PER_INCH) or bottom > slide_h + int(0.05 * EMU_PER_INCH):
                 issues.append(
                     f"[第 {idx} 页] 元素 '{s.name}' 越界或文本溢出画布: "
                     f"({emu_to_in(left)}, {emu_to_in(top)}) -> ({emu_to_in(right)}, {emu_to_in(bottom)}) in"
                 )
 
-            # 2. 字体收集
             if s.has_text_frame:
                 for p in s.text_frame.paragraphs:
                     if p.font and p.font.name:
@@ -82,7 +76,6 @@ def check_pptx(pptx_path, expected_font=None):
 
             boxes.append((s.name, (left, top, right, bottom)))
 
-        # 3. 两两重叠检测
         for i in range(len(boxes)):
             for j in range(i + 1, len(boxes)):
                 name_a, rect_a = boxes[i]

@@ -16,7 +16,6 @@
       --accent: #0f4c81;
       --accent-light: #e0f2fe;
       --border-subtle: #e2e8f0;
-      /* 全局锁定单一字体家族，禁止跨页混杂 */
       --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -40,7 +39,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 舞台与 1280x720 严格锁死容器 */
     #stage {
       position: relative;
       width: 1280px;
@@ -67,13 +65,11 @@
       display: flex;
     }
 
-    /* 深色封面/封底变体 */
     .slide.dark {
       background: var(--slide-dark);
       color: #f8fafc;
     }
 
-    /* 顶部页眉与行动标题（全篇字号与间距严格锁定） */
     .slide-header {
       border-bottom: 1px solid var(--border-subtle);
       padding-bottom: 20px;
@@ -105,7 +101,6 @@
       color: #ffffff;
     }
 
-    /* 主体内容网格 */
     .slide-body {
       flex: 1;
       display: flex;
@@ -113,7 +108,6 @@
       justify-content: center;
     }
 
-    /* 全局目录页（Agenda / TOC）专用排版 */
     .agenda-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -174,7 +168,6 @@
       align-items: stretch;
     }
 
-    /* 电报体精简要点列表 */
     .bullet-list {
       list-style: none;
       display: flex;
@@ -205,7 +198,6 @@
       font-weight: 700;
     }
 
-    /* 三栏大字指标卡（无阴影、极简细边框） */
     .kpi-card {
       background: var(--slide-bg-subtle);
       border-top: 4px solid var(--accent);
@@ -237,7 +229,6 @@
       color: var(--text-secondary);
     }
 
-    /* 图表与视觉占位容器 */
     .visual-box {
       width: 100%;
       height: 100%;
@@ -250,7 +241,6 @@
       padding: 24px;
     }
 
-    /* 对比表格 */
     .clean-table {
       width: 100%;
       border-collapse: collapse;
@@ -277,7 +267,6 @@
       font-weight: 600;
     }
 
-    /* 封面专属排版 */
     .cover-wrap {
       display: flex;
       flex-direction: column;
@@ -309,7 +298,6 @@
       padding-top: 20px;
     }
 
-    /* 底部页脚 */
     .slide-footer {
       display: flex;
       justify-content: space-between;
@@ -319,7 +307,6 @@
       padding-top: 12px;
     }
 
-    /* 演讲者备注浮层（按 N 键切换） */
     #notes-panel {
       position: fixed;
       bottom: 24px;
@@ -351,7 +338,6 @@
       margin-bottom: 6px;
     }
 
-    /* 打印 / 无损导出 16:9 PDF 专用规则 */
     @media print {
       @page {
         size: 1280px 720px;
@@ -384,7 +370,6 @@
 </head>
 <body>
   <div id="stage">
-    <!-- 第 1 页：深色封面页 -->
     <section class="slide dark active" data-notes="开场直接点明本次汇报的唯一核心决策目标，控制在一分钟内切入正题。">
       <div class="cover-wrap">
         <div class="kicker">PROJECT PROPOSAL · 2026</div>
@@ -398,7 +383,6 @@
       </div>
     </section>
 
-    <!-- 第 2 页：强制全局目录页（Agenda / TOC） -->
     <section class="slide" data-notes="总页数 ≥ 5 页时必须保留此目录页，向听众建立清晰的四段式结构预期。">
       <div class="slide-header">
         <div class="kicker">AGENDA · 核心议程</div>
@@ -442,7 +426,6 @@
       </div>
     </section>
 
-    <!-- 第 3 页：三栏指标大字卡（对应目录 01） -->
     <section class="slide" data-notes="重点解读第二个指标的拐点原因，说明这是驱动整体方案落地的核心瓶颈。">
       <div class="slide-header">
         <div class="kicker">01 · 核心基准现状</div>
@@ -479,7 +462,6 @@
       </div>
     </section>
 
-    <!-- 第 4 页：左文右图 45/55（对应目录 02 · 全矢量内联 SVG） -->
     <section class="slide" data-notes="左侧只保留四个核心模块，右侧为纯矢量内联 SVG 架构图，支持无损缩放与单独导出编辑。">
       <div class="slide-header">
         <div class="kicker">02 · 系统架构设计</div>
@@ -521,7 +503,6 @@
       </div>
     </section>
 
-    <!-- 第 5 页：对比决策表（对应目录 03 & 04） -->
     <section class="slide" data-notes="最后引导决策层确认试点产线名单与下周启动时间节点。">
       <div class="slide-header">
         <div class="kicker">03 · 落地路径与决策建议</div>
@@ -566,7 +547,6 @@
     </section>
   </div>
 
-  <!-- 演讲者备注面板 -->
   <div id="notes-panel">
     <div class="notes-badge">Speaker Notes（按 N 隐藏）</div>
     <div id="notes-text"></div>
