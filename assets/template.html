@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>咨询级极简演示文稿母版 (16:9 · 含全局目录、配图容器与统一排版规范)</title>
+  <title>咨询级演示文稿母版 v11 (16:9 · 9种咨询版式 + 微视觉组件 + SVG图表库)</title>
   <style>
     :root {
       --bg-canvas: #0f172a;
@@ -14,7 +14,8 @@
       --text-secondary: #475569;
       --text-muted: #94a3b8;
       --accent: #0f4c81;
-      --accent-light: #e0f2fe;
+      --accent-soft: #e0f2fe;
+      --accent-border: #bae6fd;
       --border-subtle: #e2e8f0;
       --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -53,7 +54,7 @@
       inset: 0;
       width: 1280px;
       height: 720px;
-      padding: 56px 72px 48px 72px;
+      padding: 52px 72px 44px 72px;
       background: var(--slide-bg);
       display: none;
       flex-direction: column;
@@ -70,10 +71,11 @@
       color: #f8fafc;
     }
 
+    /* 顶部页眉与行动标题 */
     .slide-header {
       border-bottom: 1px solid var(--border-subtle);
-      padding-bottom: 20px;
-      margin-bottom: 32px;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
     }
 
     .kicker {
@@ -82,7 +84,7 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .slide.dark .kicker {
@@ -90,7 +92,7 @@
     }
 
     .action-title {
-      font-size: 28px;
+      font-size: 27px;
       font-weight: 700;
       line-height: 1.3;
       color: var(--text-primary);
@@ -106,12 +108,96 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
+      gap: 20px;
     }
 
+    /* 微视觉组件（Micro-UI）：状态徽章、进度条、底部高光总结栏 */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+
+    .badge.neutral {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .badge.solid {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+    }
+
+    .takeaway-bar {
+      background: var(--slide-bg-subtle);
+      border-left: 4px solid var(--accent);
+      padding: 12px 18px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+
+    .takeaway-bar strong {
+      color: var(--accent);
+    }
+
+    /* 版式 1：深色封面/封底 */
+    .cover-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+      max-width: 920px;
+    }
+
+    .cover-title {
+      font-size: 50px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #ffffff;
+      margin-bottom: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .cover-subtitle {
+      font-size: 21px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      margin-bottom: 44px;
+    }
+
+    .cover-meta {
+      font-size: 14px;
+      color: #94a3b8;
+      border-top: 1px solid #334155;
+      padding-top: 18px;
+    }
+
+    /* 版式 2：全局目录页（Agenda） */
     .agenda-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 28px 56px;
+      gap: 24px 56px;
       align-items: start;
     }
 
@@ -119,7 +205,7 @@
       display: flex;
       align-items: flex-start;
       gap: 20px;
-      padding: 20px 0;
+      padding: 18px 0;
       border-bottom: 1px solid var(--border-subtle);
     }
 
@@ -133,7 +219,7 @@
     }
 
     .agenda-content h3 {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
       color: var(--text-primary);
       margin-bottom: 6px;
@@ -145,102 +231,139 @@
       color: var(--text-secondary);
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 48px;
-      align-items: center;
-      height: 100%;
-    }
-
-    .grid-45-55 {
-      display: grid;
-      grid-template-columns: 45% 1fr;
-      gap: 48px;
-      align-items: center;
-      height: 100%;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 32px;
-      align-items: stretch;
-    }
-
-    .bullet-list {
-      list-style: none;
+    /* 版式 3：章节过渡页（Section Divider） */
+    .divider-wrap {
       display: flex;
-      flex-direction: column;
-      gap: 22px;
+      align-items: center;
+      gap: 48px;
+      height: 100%;
     }
 
-    .bullet-list li {
-      position: relative;
-      padding-left: 20px;
+    .divider-num {
+      font-family: var(--font-mono);
+      font-size: 112px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+      opacity: 0.9;
+    }
+
+    .divider-info {
+      border-left: 2px solid var(--border-subtle);
+      padding-left: 40px;
+      max-width: 760px;
+    }
+
+    .divider-info h2 {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      line-height: 1.25;
+    }
+
+    .divider-info p {
       font-size: 19px;
-      line-height: 1.5;
+      line-height: 1.55;
       color: var(--text-secondary);
     }
 
-    .bullet-list li::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 11px;
-      width: 8px;
-      height: 8px;
-      background-color: var(--accent);
-    }
-
-    .bullet-list li strong {
-      color: var(--text-primary);
-      font-weight: 700;
+    /* 版式 4：三栏大字指标卡（KPI Cards） */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      align-items: stretch;
     }
 
     .kpi-card {
       background: var(--slide-bg-subtle);
+      border: 1px solid var(--border-subtle);
       border-top: 4px solid var(--accent);
-      padding: 32px 28px;
+      padding: 26px 24px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
 
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
     .kpi-label {
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-secondary);
-      margin-bottom: 16px;
     }
 
     .kpi-value {
-      font-size: 52px;
+      font-size: 48px;
       font-weight: 800;
       color: var(--accent);
       line-height: 1.1;
       font-family: var(--font-mono);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .kpi-desc {
-      font-size: 16px;
-      line-height: 1.45;
+      font-size: 15px;
+      line-height: 1.5;
       color: var(--text-secondary);
     }
 
-    /* 图表与透明背景概念配图专用防拉伸容器 */
+    /* 版式 5：45/55 左文右图（论点-机制-收益三段式列表 + 透明配图/SVG容器） */
+    .grid-45-55 {
+      display: grid;
+      grid-template-columns: 46% 1fr;
+      gap: 44px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .structured-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .structured-list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .structured-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 7px;
+      height: 7px;
+      background-color: var(--accent);
+    }
+
+    .structured-list li strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
     .visual-box {
       width: 100%;
       height: 100%;
-      min-height: 360px;
-      max-height: 440px;
+      min-height: 320px;
+      max-height: 410px;
       background: var(--slide-bg-subtle);
       border: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
       overflow: hidden;
     }
 
@@ -256,22 +379,185 @@
       object-fit: contain;
     }
 
+    /* 版式 6：横向泳道/阶段流程卡片（Horizontal Swimlane / Process Cards） */
+    .swimlane-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .step-card {
+      background: var(--slide-bg-subtle);
+      border: 1px solid var(--border-subtle);
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .step-card h4 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .step-card p {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      flex: 1;
+    }
+
+    .step-gate {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* 版式 7：新旧方案双栏对比卡（Before vs. After Split Cards） */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      align-items: stretch;
+    }
+
+    .compare-card {
+      background: var(--slide-bg-subtle);
+      border: 1px solid var(--border-subtle);
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .compare-card.recommended {
+      background: #ffffff;
+      border: 2px solid var(--accent);
+    }
+
+    .compare-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 14px;
+    }
+
+    .compare-head h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* 版式 8：全宽大图/SVG图表 + 底部三要点条（Hero Visual + Bottom 3-Column Strip） */
+    .hero-top {
+      flex: 1;
+      background: var(--slide-bg-subtle);
+      border: 1px solid var(--border-subtle);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 295px;
+    }
+
+    .bottom-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .strip-item {
+      border-left: 3px solid var(--accent);
+      padding-left: 14px;
+    }
+
+    .strip-item h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .strip-item p {
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+
+    /* 版式 9：2×2 四象限矩阵 & 极简决策表 */
+    .matrix-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 20px;
+      height: 100%;
+    }
+
+    .quadrant-box {
+      background: var(--slide-bg-subtle);
+      border: 1px solid var(--border-subtle);
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quadrant-box.focus {
+      border-left: 4px solid var(--accent);
+      background: #ffffff;
+    }
+
+    .quadrant-box h4 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .quadrant-box p {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
     .clean-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 17px;
+      font-size: 16px;
     }
 
     .clean-table th {
       text-align: left;
-      padding: 16px 20px;
+      padding: 14px 18px;
       border-bottom: 2px solid var(--text-primary);
       color: var(--text-primary);
       font-weight: 700;
     }
 
     .clean-table td {
-      padding: 18px 20px;
+      padding: 15px 18px;
       border-bottom: 1px solid var(--border-subtle);
       color: var(--text-secondary);
     }
@@ -282,62 +568,34 @@
       font-weight: 600;
     }
 
-    .cover-wrap {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      height: 100%;
-      max-width: 920px;
-    }
-
-    .cover-title {
-      font-size: 52px;
-      font-weight: 800;
-      line-height: 1.2;
-      color: #ffffff;
-      margin-bottom: 24px;
-      letter-spacing: -0.02em;
-    }
-
-    .cover-subtitle {
-      font-size: 22px;
-      line-height: 1.5;
-      color: #cbd5e1;
-      margin-bottom: 48px;
-    }
-
-    .cover-meta {
-      font-size: 15px;
-      color: #94a3b8;
-      border-top: 1px solid #334155;
-      padding-top: 20px;
-    }
-
+    /* 底部页脚 */
     .slide-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
       color: var(--text-muted);
-      padding-top: 12px;
+      padding-top: 10px;
     }
 
+    /* 三段式演讲者备注浮层（按 N 键切换） */
     #notes-panel {
       position: fixed;
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      width: 960px;
+      width: 980px;
       max-width: 92vw;
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.96);
       color: #f8fafc;
       padding: 18px 24px;
       border-radius: 8px;
       border: 1px solid #334155;
-      font-size: 15px;
-      line-height: 1.6;
+      font-size: 14px;
+      line-height: 1.65;
       display: none;
       z-index: 1000;
+      white-space: pre-line;
     }
 
     #notes-panel.visible {
@@ -385,20 +643,22 @@
 </head>
 <body>
   <div id="stage">
-    <section class="slide dark active" data-notes="开场直接点明本次汇报的唯一核心决策目标，控制在一分钟内切入正题。">
+    <!-- 版式 1：深色封面页 -->
+    <section class="slide dark active" data-notes="【口播串词】各位评审好，今天汇报的核心主张是：通过混合双引擎架构，在不增加产线算力预算的前提下，将端到端推理延迟降低 62% 并实现零漏检。&#10;【底层支撑】基于 2026 Q4 两条产线共 50,000 帧真实样本压测得出。&#10;【Q&A 预案】若问及极端反光场景，可说明预处理模块已集成动态多曝光补偿。">
       <div class="cover-wrap">
         <div class="kicker">PROJECT PROPOSAL · 2026</div>
         <h1 class="cover-title">用一句硬核结论概括本次汇报核心主张</h1>
         <p class="cover-subtitle">副标题补充关键背景、业务边界或预期达成的主要量化收益</p>
-        <div class="cover-meta">汇报人：团队名称 &nbsp;|&nbsp; 日期：2026-12 &nbsp;|&nbsp; 按 ← → 翻页，按 N 键查看演讲备注</div>
+        <div class="cover-meta">汇报人：团队名称 &nbsp;|&nbsp; 日期：2026-12 &nbsp;|&nbsp; 按 ← → 翻页，按 N 键查看三段式演讲备注</div>
       </div>
       <div class="slide-footer">
         <span>CONFIDENTIAL</span>
-        <span class="page-num">01 / 05</span>
+        <span class="page-num">01 / 09</span>
       </div>
     </section>
 
-    <section class="slide" data-notes="总页数 ≥ 5 页时必须保留此目录页，向听众建立清晰的四段式结构预期。">
+    <!-- 版式 2：全局目录页（Agenda） -->
+    <section class="slide" data-notes="【口播串词】本次汇报共分四个部分：首先用基准数据定位当前瓶颈，其次拆解混合双引擎技术方案，第三给出 6 周灰度上线门禁，最后明确单线 ROI 与立项资源诉求。&#10;【底层支撑】结构遵循 SCQA 逻辑，确保先对齐问题边界再讨论技术细节。&#10;【Q&A 预案】若时间紧迫，可重点聚焦第 02 与 04 章节。">
       <div class="slide-header">
         <div class="kicker">AGENDA · 核心议程</div>
         <h2 class="action-title">本次汇报围绕现状基准、双引擎架构、灰度路径与资源决策展开</h2>
@@ -437,11 +697,33 @@
       </div>
       <div class="slide-footer">
         <span>结构导航 · 章节编号与后续正文页角标一一对应</span>
-        <span class="page-num">02 / 05</span>
+        <span class="page-num">02 / 09</span>
       </div>
     </section>
 
-    <section class="slide" data-notes="重点解读第二个指标的拐点原因，说明这是驱动整体方案落地的核心瓶颈。">
+    <!-- 版式 3：章节过渡页（Section Divider） -->
+    <section class="slide" data-notes="【口播串词】下面进入第一部分：核心基准现状。我们首先看一组实测数据，说明为什么纯深度学习方案无法直接满足高速产线要求。&#10;【底层支撑】数据采集自 3 号与 5 号装配线连续 14 天运行日志。&#10;【Q&A 预案】无。">
+      <div class="slide-header">
+        <div class="kicker">SECTION 01 · 章节过渡</div>
+        <h2 class="action-title">第一部分：核心基准现状与产线部署瓶颈</h2>
+      </div>
+      <div class="slide-body">
+        <div class="divider-wrap">
+          <div class="divider-num">01</div>
+          <div class="divider-info">
+            <h2>高节拍与低误报的双重约束呼唤轻量化混合架构</h2>
+            <p>剖析现有纯视觉方案在推理耗时、边缘噪声误检与单工位显卡成本上的三大硬约束</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>01 · 核心基准现状</span>
+        <span class="page-num">03 / 09</span>
+      </div>
+    </section>
+
+    <!-- 版式 4：三栏大字指标卡 + Micro-UI 进度条 + 底部总结栏 -->
+    <section class="slide" data-notes="【口播串词】新架构在三个核心指标上实现突破：端到端耗时下降 62% 至 32ms，线上综合误检率压至 0.28%，单线硬件成本控制在 1.4 万元以内。&#10;【底层支撑】耗时测试包含图像采集、预处理、模型推理与 PLC 通信全链路；硬件基于无独显工控机（i7-13700 + OpenVINO INT8）。&#10;【Q&A 预案】若问及 0.28% 误检来源，主要是极少数油污反光，已通过二次复判机制拦截。">
       <div class="slide-header">
         <div class="kicker">01 · 核心基准现状</div>
         <h2 class="action-title">新架构使端到端推理延迟降低 62%，同时将误检率压至 0.3% 以下</h2>
@@ -450,47 +732,64 @@
         <div class="grid-3">
           <div class="kpi-card">
             <div>
-              <div class="kpi-label">端到端处理耗时</div>
+              <div class="kpi-top">
+                <span class="kpi-label">端到端处理耗时</span>
+                <span class="badge solid">达标 ≥30FPS</span>
+              </div>
               <div class="kpi-value">-62%</div>
+              <div class="progress-track"><div class="progress-fill" style="width: 38%;"></div></div>
             </div>
-            <div class="kpi-desc">单帧平均响应由 85ms 降至 32ms，满足产线高速节拍要求</div>
+            <div class="kpi-desc">单帧平均响应由 85ms 降至 32ms，满足产线高速节拍硬指标</div>
           </div>
           <div class="kpi-card">
             <div>
-              <div class="kpi-label">线上综合误检率</div>
+              <div class="kpi-top">
+                <span class="kpi-label">线上综合误检率</span>
+                <span class="badge">降幅 10x</span>
+              </div>
               <div class="kpi-value">0.28%</div>
+              <div class="progress-track"><div class="progress-fill" style="width: 18%;"></div></div>
             </div>
-            <div class="kpi-desc">引入传统几何规则兜底后，边缘噪声误报下降一个数量级</div>
+            <div class="kpi-desc">引入传统几何规则兜底后，边缘噪声与反光误报下降一个数量级</div>
           </div>
           <div class="kpi-card">
             <div>
-              <div class="kpi-label">单线硬件部署成本</div>
+              <div class="kpi-top">
+                <span class="kpi-label">单线硬件部署成本</span>
+                <span class="badge neutral">无需独显</span>
+              </div>
               <div class="kpi-value">¥1.4万</div>
+              <div class="progress-track"><div class="progress-fill" style="width: 45%;"></div></div>
             </div>
-            <div class="kpi-desc">无需高端独立显卡，边缘工控机即可稳定满帧运行</div>
+            <div class="kpi-desc">基于边缘 CPU INT8 量化推理，单工位硬件采购成本降低 55%</div>
           </div>
+        </div>
+        <div class="takeaway-bar">
+          <strong>核心结论：</strong>通过算法轻量化与规则协同，在削减一半以上硬件预算的同时彻底消除了产线节拍瓶颈。
         </div>
       </div>
       <div class="slide-footer">
         <span>数据源：2026 Q4 产线压测基准报告 (N=50,000 样本)</span>
-        <span class="page-num">03 / 05</span>
+        <span class="page-num">04 / 09</span>
       </div>
     </section>
 
-    <section class="slide" data-notes="左侧只保留四个核心模块，右侧可放全矢量内联 SVG 架构图，或替换为 Nano Banana 3 生成的透明背景概念插画。">
+    <!-- 版式 5：45/55 左文右图（三段式结构列表 + 透明背景配图/SVG容器） -->
+    <section class="slide" data-notes="【口播串词】架构设计采用深度模型初筛与确定性规则双引擎并联：AI 负责高召回锁定疑似缺陷，传统卡尺与椭圆拟合负责剔除边缘伪影，确保零漏检且低误报。&#10;【底层支撑】异常检测主干采用蒸馏后的轻量化 PatchCore 变体，几何兜底模块基于亚像素边缘提取。&#10;【Q&A 预案】若问及双引擎冲突如何裁决，高置信度缺陷直接剔除，临界灰区自动触发复检并入库重训。">
       <div class="slide-header">
         <div class="kicker">02 · 系统架构设计</div>
         <h2 class="action-title">采用“深度模型初筛 + 确定性规则兜底”双引擎架构确保零漏检</h2>
       </div>
       <div class="slide-body">
         <div class="grid-45-55">
-          <ul class="bullet-list">
-            <li><strong>高鲁棒预处理</strong>：动态光照补偿与 ROI 亚像素精定位</li>
-            <li><strong>轻量化异常检测</strong>：无监督模型毫秒级锁定疑似缺陷区域</li>
-            <li><strong>几何规则安全阀</strong>：传统卡尺与椭圆拟合过滤边缘伪影</li>
-            <li><strong>全链路可观测</strong>：异常样本自动落盘并触发异步重训闭环</li>
+          <ul class="structured-list">
+            <li><strong>高鲁棒预处理</strong>：动态光照补偿与 ROI 亚像素精定位，将成像波动控制在 ±0.5 像素内，消除环境光干扰。</li>
+            <li><strong>轻量化异常检测</strong>：无监督蒸馏模型 14ms 内锁定疑似缺陷热力图，无需海量负样本即可冷启动。</li>
+            <li><strong>几何规则安全阀</strong>：传统卡尺与抗透视椭圆拟合过滤边缘毛刺伪影，将误报率压至 0.3% 以下。</li>
+            <li><strong>全链路可观测</strong>：临界灰区样本自动落盘并触发异步增量重训，实现模型周级自进化闭环。</li>
           </ul>
           <div class="visual-box">
+            <!-- 可直接替换为 Nano Banana 3 生成的透明背景 PNG: <img src="assets/arch_3d.png" alt="架构视觉" /> -->
             <svg width="100%" height="260" viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg">
               <rect x="20" y="95" width="110" height="70" rx="4" fill="#ffffff" stroke="#0f4c81" stroke-width="2"/>
               <text x="75" y="135" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle">图像采集</text>
@@ -513,57 +812,216 @@
         </div>
       </div>
       <div class="slide-footer">
-        <span>全矢量内联 SVG 架构图 · 也可使用 .visual-box.transparent-stage 无边框嵌入透明背景配图</span>
-        <span class="page-num">04 / 05</span>
+        <span>全矢量内联 SVG 架构图 · 也可使用 .visual-box.transparent-stage 嵌入透明背景配图</span>
+        <span class="page-num">05 / 09</span>
       </div>
     </section>
 
-    <section class="slide" data-notes="最后引导决策层确认试点产线名单与下周启动时间节点。">
+    <!-- 版式 6：新旧方案双栏对比卡（Before vs. After Split Cards） -->
+    <section class="slide" data-notes="【口播串词】对比旧版纯规则或重型深度学习方案，新版混合架构在部署周期、算力依赖与可维护性上均实现代际跨越。&#10;【底层支撑】旧版重型模型每次换型需重新标注 2000+ 样本，新版仅需 50 张良品即可完成产线切换。&#10;【Q&A 预案】若问及旧工控机兼容性，支持 Windows 10 与 Ubuntu 22.04 双系统一键容器化部署。">
       <div class="slide-header">
-        <div class="kicker">03 · 落地路径与决策建议</div>
-        <h2 class="action-title">推荐采用分阶段灰度上线策略，首期 4 周即可完成试点产线验证</h2>
+        <div class="kicker">02 · 方案代际对比</div>
+        <h2 class="action-title">相比传统重型视觉方案，新架构将换型调试周期从 3 周压缩至 2 天</h2>
       </div>
       <div class="slide-body">
-        <table class="clean-table">
-          <thead>
-            <tr>
-              <th style="width: 18%;">实施阶段</th>
-              <th style="width: 22%;">周期</th>
-              <th style="width: 35%;">核心交付物</th>
-              <th style="width: 25%;">验收门禁标准</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="highlight">
-              <td>Phase 1 · 离线仿真</td>
-              <td>第 1–2 周</td>
-              <td>历史缺陷库回放脚本与阈值标定报告</td>
-              <td>漏检率 = 0%，误检率 &lt; 0.5%</td>
-            </tr>
-            <tr>
-              <td>Phase 2 · 旁路试运行</td>
-              <td>第 3–4 周</td>
-              <td>单工位旁路部署，双系统结果实时比对</td>
-              <td>连续 72 小时无异常崩溃</td>
-            </tr>
-            <tr>
-              <td>Phase 3 · 全线切换</td>
-              <td>第 5–6 周</td>
-              <td>接入 PLC 剔除信号与运维监控看板</td>
-              <td>节拍稳定 ≥ 30 FPS，正式验收</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="compare-grid">
+          <div class="compare-card">
+            <div class="compare-head">
+              <h3>旧版单一引擎方案</h3>
+              <span class="badge neutral">待升级现状</span>
+            </div>
+            <ul class="structured-list">
+              <li><strong>算力成本高昂</strong>：依赖高端独立显卡，单工位硬件超 3.1 万元且机柜散热压力大。</li>
+              <li><strong>换型调试缓慢</strong>：新品导入需收集数千张缺陷样本标注，平均停线调试 15~20 天。</li>
+              <li><strong>黑盒不可控</strong>：复杂反光下易出现批量误报，现场工程师无法快速定位阈值根因。</li>
+            </ul>
+          </div>
+          <div class="compare-card recommended">
+            <div class="compare-head">
+              <h3>新版混合双引擎方案</h3>
+              <span class="badge solid">推荐落地架构</span>
+            </div>
+            <ul class="structured-list">
+              <li><strong>边缘轻量部署</strong>：CPU INT8 推理 32ms 完成全流程，硬件成本直降 55%。</li>
+              <li><strong>少样本极速换型</strong>：无监督冷启动仅需 50 张良品，48 小时内完成新规格上线。</li>
+              <li><strong>白盒规则兜底</strong>：几何安全阀可在线微调公差参数，误检率稳定控制在 0.3% 内。</li>
+            </ul>
+          </div>
+        </div>
       </div>
       <div class="slide-footer">
-        <span>下一步行动：确认试点工位排期与测试样本集权限</span>
-        <span class="page-num">05 / 05</span>
+        <span>技术选型对比 · 兼顾算法泛化能力与产线确定性交付要求</span>
+        <span class="page-num">06 / 09</span>
+      </div>
+    </section>
+
+    <!-- 版式 7：全宽 SVG 图表 + 底部三要点条（内置 SVG 分组柱状对比图模板） -->
+    <section class="slide" data-notes="【口播串词】这张实测对比图展示了四个典型工件类别上的延迟与准确率表现，所有品类均稳定跑在 35ms 红线以下。&#10;【底层支撑】测试覆盖金属件、精密连接器、光学端面与模组外壳四类典型产线。&#10;【Q&A 预案】连接器引脚密集区域耗时略高（34ms），但仍留有 15% 节拍安全余量。">
+      <div class="slide-header">
+        <div class="kicker">02 · 多场景基准验证</div>
+        <h2 class="action-title">四大核心产线品类实测延迟均低于 35ms，综合检出率稳定在 99.8%</h2>
+      </div>
+      <div class="slide-body">
+        <div class="hero-top">
+          <!-- 内置 SVG 分组柱状对比图模板（直接修改柱高与数值即可复用） -->
+          <svg width="100%" height="250" viewBox="0 0 1060 250" xmlns="http://www.w3.org/2000/svg">
+            <!-- 坐标轴与网格线 -->
+            <line x1="80" y1="205" x2="1000" y2="205" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="80" y1="145" x2="1000" y2="145" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+            <line x1="80" y1="85" x2="1000" y2="85" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+            <line x1="80" y1="25" x2="1000" y2="25" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+            <text x="68" y="209" font-size="12" fill="#64748b" text-anchor="end">0ms</text>
+            <text x="68" y="149" font-size="12" fill="#64748b" text-anchor="end">30ms</text>
+            <text x="68" y="89" font-size="12" fill="#64748b" text-anchor="end">60ms</text>
+            <text x="68" y="29" font-size="12" fill="#64748b" text-anchor="end">90ms</text>
+
+            <!-- 图例 -->
+            <rect x="760" y="12" width="14" height="14" fill="#cbd5e1"/>
+            <text x="780" y="24" font-size="13" fill="#475569">旧方案耗时</text>
+            <rect x="880" y="12" width="14" height="14" fill="#0f4c81"/>
+            <text x="900" y="24" font-size="13" fill="#0f4c81" font-weight="bold">新方案耗时</text>
+
+            <!-- 组 1: 精密连接器 (88ms vs 34ms) -->
+            <rect x="150" y="29" width="44" height="176" fill="#cbd5e1"/>
+            <text x="172" y="22" font-size="12" fill="#64748b" text-anchor="middle">88ms</text>
+            <rect x="202" y="137" width="44" height="68" fill="#0f4c81"/>
+            <text x="224" y="130" font-size="13" font-weight="bold" fill="#0f4c81" text-anchor="middle">34ms</text>
+            <text x="198" y="228" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle">精密连接器</text>
+
+            <!-- 组 2: 光学端面 (82ms vs 29ms) -->
+            <rect x="370" y="41" width="44" height="164" fill="#cbd5e1"/>
+            <text x="392" y="34" font-size="12" fill="#64748b" text-anchor="middle">82ms</text>
+            <rect x="422" y="147" width="44" height="58" fill="#0f4c81"/>
+            <text x="444" y="140" font-size="13" font-weight="bold" fill="#0f4c81" text-anchor="middle">29ms</text>
+            <text x="418" y="228" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle">光学端面检测</text>
+
+            <!-- 组 3: 汽车金属件 (90ms vs 33ms) -->
+            <rect x="590" y="25" width="44" height="180" fill="#cbd5e1"/>
+            <text x="612" y="18" font-size="12" fill="#64748b" text-anchor="middle">90ms</text>
+            <rect x="642" y="139" width="44" height="66" fill="#0f4c81"/>
+            <text x="664" y="132" font-size="13" font-weight="bold" fill="#0f4c81" text-anchor="middle">33ms</text>
+            <text x="638" y="228" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle">汽车精密金属件</text>
+
+            <!-- 组 4: 新能源模组外壳 (80ms vs 31ms) -->
+            <rect x="810" y="45" width="44" height="160" fill="#cbd5e1"/>
+            <text x="832" y="38" font-size="12" fill="#64748b" text-anchor="middle">80ms</text>
+            <rect x="862" y="143" width="44" height="62" fill="#0f4c81"/>
+            <text x="884" y="136" font-size="13" font-weight="bold" fill="#0f4c81" text-anchor="middle">31ms</text>
+            <text x="858" y="228" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle">新能源模组外壳</text>
+          </svg>
+        </div>
+        <div class="bottom-strip">
+          <div class="strip-item">
+            <h4>全品类节拍达标</h4>
+            <p>四类产线平均延迟降至 31.8ms，稳定满足 25~30 FPS 连续触发要求。</p>
+          </div>
+          <div class="strip-item">
+            <h4>零漏检安全底线</h4>
+            <p>历史已知致命缺陷检出率 100%，新增微划痕检出率提升 14.5%。</p>
+          </div>
+          <div class="strip-item">
+            <h4>算子高度复用</h4>
+            <p>85% 预处理与几何卡尺算子跨品类通用，显著降低后期维护成本。</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>全矢量 SVG 柱状对比图 · 导出 PPTX 时自动映射为原生可编辑图表</span>
+        <span class="page-num">07 / 09</span>
+      </div>
+    </section>
+
+    <!-- 版式 8：横向泳道/阶段流程卡片（Horizontal Swimlane / Process Cards） -->
+    <section class="slide" data-notes="【口播串词】为确保零风险切换，我们设计了四阶段灰度推进路径，每个阶段设置刚性验收门禁，前序不达标绝不进入下一阶段。&#10;【底层支撑】第 1~2 周离线仿真零产线停机风险；第 3~4 周采用分光/旁路采集，不影响现有 PLC 剔除逻辑。&#10;【Q&A 预案】最快 6 周可完成首批 3 条示范线的正式切换。">
+      <div class="slide-header">
+        <div class="kicker">03 · 灰度上线路径</div>
+        <h2 class="action-title">通过四阶段渐进式灰度门禁，6 周内安全完成首批示范产线切换</h2>
+      </div>
+      <div class="slide-body">
+        <div class="swimlane-grid">
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">STAGE 01</span>
+              <span class="badge">第 1–2 周</span>
+            </div>
+            <h4>离线历史库仿真</h4>
+            <p>导入 5 万张历史缺陷与良品图像进行回放压测，固化最优双引擎阈值。</p>
+            <div class="step-gate">门禁：漏检率 = 0%</div>
+          </div>
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">STAGE 02</span>
+              <span class="badge">第 3–4 周</span>
+            </div>
+            <h4>单工位旁路试运行</h4>
+            <p>旁路接入实时相机流，新旧系统结果在线比对但不干预实际剔除动作。</p>
+            <div class="step-gate">门禁：72h 零崩溃</div>
+          </div>
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">STAGE 03</span>
+              <span class="badge">第 5 周</span>
+            </div>
+            <h4>PLC 闭环联调验收</h4>
+            <p>正式接入产线剔除信号与声光报警看板，验证极限节拍下的 I/O 稳定性。</p>
+            <div class="step-gate">门禁：误检 &lt; 0.3%</div>
+          </div>
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-num">STAGE 04</span>
+              <span class="badge solid">第 6 周+</span>
+            </div>
+            <h4>多线复制与运维移交</h4>
+            <p>沉淀标准化配置包与运维手册，向其余 6 条同类型产线批量复制推广。</p>
+            <div class="step-gate">门禁：单线复制 ≤ 2天</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>项目管理 · 严格执行“门禁不达标不切线”的工程质量红线</span>
+        <span class="page-num">08 / 09</span>
+      </div>
+    </section>
+
+    <!-- 版式 9：2×2 四象限优先级矩阵 + 决策行动栏 -->
+    <section class="slide" data-notes="【口播串词】最后是本次立项的优先级矩阵与资源诉求：请管理层今日拍板首批 2 个高价值试点工位排期，预计 4.5 个月即可收回全部硬件投入。&#10;【底层支撑】单线年化节省人工复判与误剔损料约 3.8 万元，单线硬件投入 1.4 万元。&#10;【Q&A 预案】若需加快推广节奏，可同步申请 3 套边缘工控机备货以缩短采购周期。">
+      <div class="slide-header">
+        <div class="kicker">04 · 优先级矩阵与立项诉求</div>
+        <h2 class="action-title">优先切入高误报、高人工复判的瓶颈工位，预计 4.5 个月收回硬件投资</h2>
+      </div>
+      <div class="slide-body">
+        <div class="matrix-2x2">
+          <div class="quadrant-box focus">
+            <h4><span>P0 · 立即启动（高收益 / 低改造成本）</span><span class="badge solid">首期重点</span></h4>
+            <p>3 号与 5 号高速装配线外观终检工位，现有相机光源可直接复用，4 周即可上线并削减 2 名专职复判人力。</p>
+          </div>
+          <div class="quadrant-box">
+            <h4><span>P1 · 二期规划（高收益 / 需光学改造）</span><span class="badge">Q2 排期</span></h4>
+            <p>高反光曲面金属件检测工位，需同步升级同轴偏振光源与治具定位，纳入第二批推广计划。</p>
+          </div>
+          <div class="quadrant-box">
+            <h4><span>P2 · 维持观察（低收益 / 易实现）</span><span class="badge neutral">按需跟进</span></h4>
+            <p>低速离线抽检工位，当前人工节拍无压力，暂不占用首期工程开发资源。</p>
+          </div>
+          <div class="quadrant-box">
+            <h4><span>P3 · 暂缓投入（低收益 / 高复杂度）</span><span class="badge neutral">暂不立项</span></h4>
+            <p>非标定制小批量试制线，SKU 频繁变动且产值占比低于 5%，待标准线成熟后再评估。</p>
+          </div>
+        </div>
+        <div class="takeaway-bar">
+          <strong>今日决策诉求：</strong>批准首期 2 条示范线共 ¥2.8 万元边缘硬件采购预算，并协调工艺团队下周一提供历史缺陷样本集。
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>汇报结束 · 感谢聆听，欢迎各位评审提问</span>
+        <span class="page-num">09 / 09</span>
       </div>
     </section>
   </div>
 
+  <!-- 三段式演讲者备注面板 -->
   <div id="notes-panel">
-    <div class="notes-badge">Speaker Notes（按 N 隐藏）</div>
+    <div class="notes-badge">Speaker Notes · 三段式实战备注（按 N 隐藏）</div>
     <div id="notes-text"></div>
   </div>
 
