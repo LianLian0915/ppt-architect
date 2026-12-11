@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="navy">
+<html lang="zh-CN" data-theme="strategy">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>咨询与科研级演示文稿母版 v14 (16:9 · 总分思维导图 + 箭头管道流 + 多类统计图表)</title>
+  <title>PPT Architect 演示文稿母版</title>
   <style>
-    /* 主题 1：深海咨询蓝（默认 navy） */
+    /* 深海咨询蓝（navy） */
     :root, [data-theme="navy"] {
       --bg-canvas: #0f172a;
       --slide-bg: #ffffff;
@@ -65,6 +65,26 @@
       --accent-soft: #fef3c7;
       --accent-dark-kicker: #facc15;
       --border-subtle: #e7e5e4;
+    }
+
+    /* 科技战略蓝（默认 strategy） */
+    [data-theme="strategy"] {
+      --bg-canvas: #08182e;
+      --slide-bg: #ffffff;
+      --slide-bg-subtle: #f5f8fc;
+      --slide-dark: #0c3677;
+      --text-primary: #10233d;
+      --text-secondary: #4d6481;
+      --text-muted: #526985;
+      --accent: #075ccb;
+      --accent-soft: #eaf2fe;
+      --accent-dark-kicker: #a7ddff;
+      --border-subtle: #c9d9ec;
+      --section-purple: #6250d3;
+      --section-green: #087e69;
+      --section-purple-soft: #f2efff;
+      --section-green-soft: #eaf7f3;
+      --font-sans: "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
     }
 
     * {
@@ -762,6 +782,244 @@
       margin-bottom: 6px;
     }
 
+    [data-theme="strategy"] .slide:not(.dark) {
+      padding-top: 40px;
+      padding-bottom: 54px;
+    }
+
+    [data-theme="strategy"] .slide-header {
+      position: relative;
+      padding: 0 0 13px 17px;
+      margin-bottom: 16px;
+    }
+
+    [data-theme="strategy"] .slide-header::before {
+      position: absolute;
+      inset: 2px auto 14px 0;
+      width: 4px;
+      background: var(--accent);
+      content: "";
+    }
+
+    [data-theme="strategy"] .action-title {
+      font-size: 32px;
+      line-height: 1.24;
+    }
+
+    [data-theme="strategy"] .slide:not(.dark) .slide-footer {
+      position: absolute;
+      inset: auto 0 0;
+      min-height: 30px;
+      padding: 4px 72px;
+      background: var(--slide-dark);
+      color: #eaf2ff;
+    }
+
+    [data-theme="strategy"] .slide.dark {
+      background: linear-gradient(155deg, #082557, var(--slide-dark) 65%, #205da6);
+    }
+
+    [data-theme="strategy"] .slide.dark .slide-footer {
+      color: #d8e8fb;
+    }
+
+    [data-theme="strategy"] .cover-wrap {
+      max-width: none;
+      text-align: center;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 58px;
+    }
+
+    [data-theme="strategy"] .cover-title {
+      color: #a7ddff;
+      font-size: 48px;
+      max-width: 1000px;
+      margin: 12px 0 16px;
+    }
+
+    [data-theme="strategy"] .cover-subtitle {
+      margin-bottom: 20px;
+    }
+
+    [data-theme="strategy"] .cover-meta {
+      color: #d8e8fb;
+    }
+
+    .cover-exhibit {
+      display: none;
+    }
+
+    [data-theme="strategy"] .cover-exhibit {
+      display: grid;
+      width: min(100%, 880px);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+      column-gap: 48px;
+      align-items: center;
+      position: relative;
+      isolation: isolate;
+      margin-top: 44px;
+    }
+
+    .cover-exhibit::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: #81b6e8;
+    }
+
+    .cover-exhibit div {
+      padding: 18px 12px;
+      color: #eaf4ff;
+      background: #113d7d;
+      border: 1px solid #709dcd;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .cover-exhibit div:nth-child(2) {
+      padding-block: 30px;
+      background: #164c91;
+      border-color: #a7ddff;
+    }
+
+    [data-theme="strategy"] .agenda-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    [data-theme="strategy"] .agenda-item {
+      align-items: baseline;
+      padding: 16px 0;
+    }
+
+    [data-theme="strategy"] .agenda-num {
+      font-size: 20px;
+    }
+
+    [data-theme="strategy"] .agenda-content {
+      display: grid;
+      grid-template-columns: 20rem minmax(0, 1fr);
+      align-items: baseline;
+      gap: 20px;
+      flex: 1;
+    }
+
+    [data-theme="strategy"] .takeaway-bar {
+      background: var(--slide-dark);
+      color: #ffffff;
+      border-left: 0;
+    }
+
+    [data-theme="strategy"] .takeaway-bar strong {
+      color: #a7ddff;
+    }
+
+    [data-theme="strategy"] .branch-card:nth-child(1) {
+      --accent: var(--section-purple);
+      --accent-soft: var(--section-purple-soft);
+      background: var(--accent-soft);
+    }
+
+    [data-theme="strategy"] .branch-card:nth-child(3) {
+      --accent: var(--section-green);
+      --accent-soft: var(--section-green-soft);
+      background: var(--accent-soft);
+    }
+
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      list-style: none;
+    }
+
+    .roadmap-item {
+      --phase-color: var(--accent);
+      --phase-fill: var(--accent-soft);
+      min-width: 0;
+    }
+
+    .roadmap-item:first-child {
+      --phase-color: var(--section-purple, var(--accent));
+      --phase-fill: var(--section-purple-soft, var(--accent-soft));
+    }
+
+    .roadmap-item:last-child {
+      --phase-color: var(--section-green, var(--accent));
+      --phase-fill: var(--section-green-soft, var(--accent-soft));
+    }
+
+    .roadmap-period {
+      position: relative;
+      display: block;
+      margin: 0 -16px 15px 0;
+      padding: 0 0 12px 2px;
+      border-bottom: 2px solid var(--border-subtle);
+      color: var(--phase-color);
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .roadmap-item:last-child .roadmap-period {
+      margin-right: 0;
+    }
+
+    .roadmap-period::after {
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--phase-color);
+      content: "";
+    }
+
+    .roadmap-card {
+      min-height: 125px;
+      padding: 17px 18px;
+      background: var(--phase-fill);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+    }
+
+    .roadmap-card h3 {
+      margin-bottom: 8px;
+      font-size: 19px;
+    }
+
+    .roadmap-card p {
+      color: var(--text-secondary);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .decision-list {
+      width: min(100%, 850px);
+      margin-top: 24px;
+    }
+
+    .decision-list div {
+      display: grid;
+      grid-template-columns: 8rem 1fr;
+      gap: 16px;
+      padding: 16px 0;
+      border-top: 1px solid #ffffff4d;
+    }
+
+    .decision-list dt {
+      font-weight: 700;
+      color: var(--accent-dark-kicker);
+    }
+
+    .decision-list dd {
+      color: #eaf2ff;
+    }
+
     @media print {
       @page {
         size: 1280px 720px;
@@ -785,6 +1043,7 @@
         display: flex !important;
         page-break-after: always;
         break-after: page;
+        print-color-adjust: exact;
       }
       #notes-panel {
         display: none !important;
@@ -797,14 +1056,19 @@
     <!-- 版式 1：深色封面页 -->
     <section class="slide dark active" data-notes="【口播串词】各位评审好，今天汇报的核心主张是：通过混合双引擎架构，在不增加产线算力预算的前提下，将端到端推理延迟降低 62% 并实现零漏检。&#10;【底层支撑】基于 2026 Q4 两条产线共 50,000 帧真实样本压测得出。&#10;【Q&A 预案】若问及极端反光场景，可说明预处理模块已集成动态多曝光补偿。">
       <div class="cover-wrap">
-        <div class="kicker">PROJECT PROPOSAL · 2026</div>
-        <h1 class="cover-title">用一句硬核结论概括本次汇报核心主张</h1>
-        <p class="cover-subtitle">副标题补充关键背景、业务边界或预期达成的主要量化收益</p>
-        <div class="cover-meta">汇报人：团队名称 &nbsp;|&nbsp; 日期：2026-12 &nbsp;|&nbsp; 按 ← → 翻页，按 N 查看备注，按 T 切换主题色板</div>
+        <div class="kicker">技术评审示例</div>
+        <h1 class="cover-title">产线视觉检测试点方案</h1>
+        <p class="cover-subtitle">在边缘设备完成检测，先验证误报与处理延迟</p>
+        <div class="cover-meta">项目团队 · 评审日期</div>
+        <div class="cover-exhibit" aria-label="试点覆盖的三个环节">
+          <div>图像采集</div>
+          <div>边缘检测</div>
+          <div>人工复核</div>
+        </div>
       </div>
       <div class="slide-footer">
-        <span>CONFIDENTIAL</span>
-        <span class="page-num">01 / 11</span>
+        <span>技术评审</span>
+        <span class="page-num">01 / 13</span>
       </div>
     </section>
 
@@ -848,7 +1112,7 @@
       </div>
       <div class="slide-footer">
         <span>结构导航 · 章节编号与后续正文页角标一一对应</span>
-        <span class="page-num">02 / 11</span>
+        <span class="page-num">02 / 13</span>
       </div>
     </section>
 
@@ -869,7 +1133,7 @@
       </div>
       <div class="slide-footer">
         <span>01 · 核心基准现状</span>
-        <span class="page-num">03 / 11</span>
+        <span class="page-num">03 / 13</span>
       </div>
     </section>
 
@@ -921,7 +1185,7 @@
       </div>
       <div class="slide-footer">
         <span>数据源：2026 Q4 产线压测基准报告 (N=50,000 样本)</span>
-        <span class="page-num">04 / 11</span>
+        <span class="page-num">04 / 13</span>
       </div>
     </section>
 
@@ -983,7 +1247,7 @@
       </div>
       <div class="slide-footer">
         <span>总分架构导图 · 导出 PPTX 时自动映射为原生可吸附肘形箭头连接线</span>
-        <span class="page-num">05 / 11</span>
+        <span class="page-num">05 / 13</span>
       </div>
     </section>
 
@@ -1025,7 +1289,7 @@
       </div>
       <div class="slide-footer">
         <span>全矢量内联 SVG 架构图 · 也可使用 .visual-box.transparent-stage 嵌入透明背景配图</span>
-        <span class="page-num">06 / 11</span>
+        <span class="page-num">06 / 13</span>
       </div>
     </section>
 
@@ -1071,7 +1335,7 @@
       </div>
       <div class="slide-footer">
         <span>技术选型对比 · 兼顾算法泛化能力与产线确定性交付要求</span>
-        <span class="page-num">07 / 11</span>
+        <span class="page-num">07 / 13</span>
       </div>
     </section>
 
@@ -1140,7 +1404,7 @@
       </div>
       <div class="slide-footer">
         <span>全矢量 SVG 柱状对比图 · 导出 PPTX 时自动映射为原生可编辑图表</span>
-        <span class="page-num">08 / 11</span>
+        <span class="page-num">08 / 13</span>
       </div>
     </section>
 
@@ -1209,11 +1473,37 @@
       </div>
       <div class="slide-footer">
         <span>多维统计图表 · 导出 PPTX 时自动映射为原生可编辑折线图与环形图</span>
-        <span class="page-num">09 / 11</span>
+        <span class="page-num">09 / 13</span>
       </div>
     </section>
 
-    <!-- 版式 10：带方向箭头（→）的四阶段横向泳道流程卡片 -->
+    <!-- 战略路线图 -->
+    <section class="slide" data-notes="说明每个阶段的交付物与转段条件。">
+      <div class="slide-header">
+        <div class="kicker">03 · 实施路线图</div>
+        <h2 class="action-title">先验证关键指标，再把试点方案推广到同类产线</h2>
+      </div>
+      <div class="slide-body">
+        <ol class="roadmap">
+          <li class="roadmap-item">
+            <span class="roadmap-period">阶段一</span>
+            <div class="roadmap-card"><h3>建立基准</h3><p>整理历史缺陷样本，确认误报、漏报与延迟的验收口径。</p></div>
+          </li>
+          <li class="roadmap-item">
+            <span class="roadmap-period">阶段二</span>
+            <div class="roadmap-card"><h3>完成试点</h3><p>在选定工位旁路运行，对照人工复核记录检查结果。</p></div>
+          </li>
+          <li class="roadmap-item">
+            <span class="roadmap-period">阶段三</span>
+            <div class="roadmap-card"><h3>复制到同类工位</h3><p>固化硬件配置、上线步骤和回退条件，再分批推广。</p></div>
+          </li>
+        </ol>
+        <div class="takeaway-bar"><strong>转段条件</strong>　试点通过离线验证和现场验收后，再安排后续工位。</div>
+      </div>
+      <div class="slide-footer"><span>实施规划</span><span class="page-num">10 / 13</span></div>
+    </section>
+
+    <!-- 带方向箭头的四阶段横向泳道流程 -->
     <section class="slide" data-notes="【口播串词】为确保零风险切换，我们设计了四阶段灰度推进路径，每个阶段设置刚性验收门禁，前序不达标绝不进入下一阶段。&#10;【底层支撑】第 1~2 周离线仿真零产线停机风险；第 3~4 周采用分光/旁路采集，不影响现有 PLC 剔除逻辑。&#10;【Q&A 预案】最快 6 周可完成首批 3 条示范线的正式切换。">
       <div class="slide-header">
         <div class="kicker">03 · 灰度上线路径（箭头管道流）</div>
@@ -1276,7 +1566,7 @@
       </div>
       <div class="slide-footer">
         <span>项目管理 · 严格执行“门禁不达标不切线”的工程质量红线</span>
-        <span class="page-num">10 / 11</span>
+        <span class="page-num">11 / 13</span>
       </div>
     </section>
 
@@ -1310,9 +1600,23 @@
         </div>
       </div>
       <div class="slide-footer">
-        <span>汇报结束 · 感谢聆听，欢迎各位评审提问</span>
-        <span class="page-num">11 / 11</span>
+        <span>资源安排</span>
+        <span class="page-num">12 / 13</span>
       </div>
+    </section>
+
+    <!-- 深色决策页 -->
+    <section class="slide dark" data-notes="逐项确认决策、负责人和下一次评审时间。">
+      <div class="slide-body">
+        <div class="kicker">评审决策</div>
+        <h2 class="action-title">确认试点范围与验收责任</h2>
+        <dl class="decision-list">
+          <div><dt>试点范围</dt><dd>确认首批工位和现场运行窗口。</dd></div>
+          <div><dt>项目责任</dt><dd>明确样本准备、部署和现场验收的负责人。</dd></div>
+          <div><dt>下次评审</dt><dd>按约定的验收指标汇报试点结果，再决定推广范围。</dd></div>
+        </dl>
+      </div>
+      <div class="slide-footer"><span>技术评审</span><span class="page-num">13 / 13</span></div>
     </section>
   </div>
 
@@ -1327,7 +1631,7 @@
     const stage = document.getElementById('stage');
     const notesPanel = document.getElementById('notes-panel');
     const notesText = document.getElementById('notes-text');
-    const themes = ['navy', 'industrial', 'medical', 'executive'];
+    const themes = ['strategy', 'navy', 'industrial', 'medical', 'executive'];
     let current = 0;
 
     function fitStage() {
@@ -1360,7 +1664,7 @@
       } else if (e.key.toLowerCase() === 'n') {
         notesPanel.classList.toggle('visible');
       } else if (e.key.toLowerCase() === 't') {
-        const curTheme = document.documentElement.getAttribute('data-theme') || 'navy';
+        const curTheme = document.documentElement.getAttribute('data-theme');
         const nextTheme = themes[(themes.indexOf(curTheme) + 1) % themes.length];
         document.documentElement.setAttribute('data-theme', nextTheme);
       }

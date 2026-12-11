@@ -12,7 +12,7 @@
       "interface": {
         "displayName": "PPT Architect",
         "shortDescription": "咨询级PPT架构、设计与校验",
-        "longDescription": "将技术文档、业务数据或旧演示文稿转化为咨询级 PPT；内置 SCQA、行动标题、4 套色板、9 种版式、HTML 母版、PPTX 结构分析与 QA 参考代码。文件生成、图像生成、渲染和脚本执行取决于当前 ChatGPT 环境可用工具；未部署独立 MCP 服务。",
+        "longDescription": "将技术文档、业务数据或旧演示文稿转化为咨询级 PPT；内置 SCQA、行动标题、5 套色板、13 页示例版式、HTML 母版、PPTX 结构分析与 QA 参考代码。文件生成、图像生成、渲染和脚本执行取决于当前 ChatGPT 环境可用工具；未部署独立 MCP 服务。",
         "developerName": "LianLian0915",
         "category": "Productivity",
         "capabilities": [

@@ -31,7 +31,7 @@
 ## 方式一：配置 Custom GPT（零本地环境，云端多端同步）
 
 1. 打开 ChatGPT 桌面版或网页端，进入 **Explore GPTs → Create（创建自定义 GPT）**。
-2. **粘贴系统指令**：打开本目录下的 `GPT_INSTRUCTIONS.md`，将全文复制粘贴到 **Instructions** 文本框中（已精简控制在 8,000 字符安全上限内，合并了核心铁律、4 套主题色板与五步流水线）。
+2. **粘贴系统指令**：打开本目录下的 `GPT_INSTRUCTIONS.md`，将全文复制粘贴到 **Instructions** 文本框中（已精简控制在 8,000 字符安全上限内，合并了核心铁律、5 套主题色板与五步流水线）。
 3. **开启能力与上传知识库文件**：
    - 在 **Capabilities** 中勾选 **Code Interpreter & Data Analysis（代码解释器与数据分析）**（必须开启，否则无法运行校验脚本与生成 `.pptx`）。
    - 点击 **Upload files** 上传以下 3 个文件至 Knowledge：

@@ -70,7 +70,7 @@ def render_preview_tool(pptx_path: str, out_path: str = "preview_grid.png", cols
 
 @mcp.resource("ppt://template/html")
 def get_html_template() -> str:
-    """获取标准 1280x720 (16:9) 咨询与科研级演示文稿 HTML 母版（含 4 套主题色板与 10+ 种版式）。"""
+    """获取标准 1280x720 (16:9) 咨询与科研级演示文稿 HTML 母版（含 5 套主题色板、战略路线图和决策页）。"""
     path = os.path.join(ASSETS_DIR, "template.html")
     with open(path, "r", encoding="utf-8") as f:
         return f.read()

@@ -2,16 +2,19 @@
 
 ---
 
-## 一、 四套内置咨询级主题色板（Pluggable Theme Tokens）
+## 一、 五套内置主题色板（Pluggable Theme Tokens）
 
 HTML 母版（`assets/template.html`）通过 `<html data-theme="...">` 切换主题（浏览器预览按 `T` 键可循环预览），导出 `.pptx` 时使用完全对应的 Hex 色值：
 
 | 主题 ID | 适用场景 | 主文本色 (`--text-primary`) | 强调色 (`--accent`) | 浅强调背景 (`--accent-soft`) | 卡片底色 (`--slide-bg-subtle`) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`navy`**（默认） | 通用商业咨询、企业数字化、综合汇报 | `#1E293B` | `#0F4C81` | `#E0F2FE` | `#F8FAFC` |
+| **`strategy`**（默认） | 年度战略、技术路线与决策评审 | `#10233D` | `#075CCB` | `#EAF2FE` | `#F5F8FC` |
+| **`navy`** | 通用商业咨询、企业数字化、综合汇报 | `#1E293B` | `#0F4C81` | `#E0F2FE` | `#F8FAFC` |
 | **`industrial`** | 工业制造、机器视觉、自动化产线、硬科技 | `#18181B` | `#C2410C` | `#FFEDD5` | `#FAFAFA` |
 | **`medical`** | 医疗健康、生物医药、科研实验与新能源 | `#1E293B` | `#0F766E` | `#CCFBF1` | `#F8FAFC` |
 | **`executive`** | 高管战略董事会、融资路演、金融投研 | `#1C1917` | `#A16207` | `#FEF3C7` | `#FAFAF9` |
+
+`strategy` 采用深蓝封面与决策页、白底内页、蓝色标题竖线和通栏页脚。紫色与绿色标识不同阶段或技术模块。字号以清晰的无衬线字体为主，优先使用 Noto Sans SC 或微软雅黑。
 
 *(注：若改写旧 `.pptx`，优先使用 `inspect_pptx.py` 提取的原文件主题色板覆盖上述预设。)*
 
