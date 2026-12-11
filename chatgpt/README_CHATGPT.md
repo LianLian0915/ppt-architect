@@ -4,6 +4,8 @@
 
 ---
 
+如需在对话中交互式审阅 PPTX，请参阅[共用审阅台的 ChatGPT 接入步骤](../review/README.md#chatgpt)。
+
 ## 方式零（推荐）：使用 ChatGPT 私有插件（Plugin Creator）
 
 1. 若维护者已上传，在 [GitHub Releases](https://github.com/LianLian0915/ppt-architect/releases) 下载 `ppt-architect-chatgpt.zip`；否则从仓库根目录运行 Python 3.10+：

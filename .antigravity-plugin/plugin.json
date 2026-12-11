@@ -1,0 +1,8 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "ppt-architect-review",
+  "displayName": "PPT Architect 审阅台",
+  "version": "0.1.0",
+  "description": "检查 PPTX 页面、元素碰撞、越界和字体。",
+  "suggestedPrompts": ["打开 PPT Architect 审阅面板"]
+}

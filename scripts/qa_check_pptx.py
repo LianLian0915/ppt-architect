@@ -93,12 +93,14 @@ def collect_fonts_from_tf(tf, fonts_found):
             if r.font and r.font.name:
                 fonts_found.add(r.font.name)
 
-def check_pptx(pptx_path, expected_font=None):
-    prs = Presentation(pptx_path)
+def analyze_pptx(prs, expected_font=None):
     slide_w = prs.slide_width
     slide_h = prs.slide_height
     issues = []
     fonts_found = set()
+
+    def add_issue(page, message):
+        issues.append({"page": page, "message": message})
 
     for idx, slide in enumerate(prs.slides, start=1):
         items = []
@@ -116,8 +118,8 @@ def check_pptx(pptx_path, expected_font=None):
 
             kind = "表格" if s.has_table else ("图表" if s.has_chart else "元素")
             if left < 0 or top < 0 or right > slide_w + int(0.05 * EMU_PER_INCH) or bottom > slide_h + int(0.05 * EMU_PER_INCH):
-                issues.append(
-                    f"[第 {idx} 页] {kind} '{s.name}' 越界或内容换行溢出画布: "
+                add_issue(idx,
+                    f"{kind} '{s.name}' 越界或内容换行溢出画布: "
                     f"({emu_to_in(left)}, {emu_to_in(top)}) -> ({emu_to_in(right)}, {emu_to_in(bottom)}) in"
                 )
 
@@ -145,30 +147,37 @@ def check_pptx(pptx_path, expected_font=None):
                     if rect_contains(a["rect"], b["rect"]):
                         continue
                     if b["rect"][3] > a["rect"][3]:
-                        issues.append(
-                            f"[第 {idx} 页] 内容溢出容器: '{b['name']}' 底部超出所属卡片 '{a['name']}'"
+                        add_issue(idx,
+                            f"内容溢出容器: '{b['name']}' 底部超出所属卡片 '{a['name']}'"
                         )
                         continue
                 if b["role"] == "container" and a["role"] == "foreground":
                     if rect_contains(b["rect"], a["rect"]):
                         continue
                     if a["rect"][3] > b["rect"][3]:
-                        issues.append(
-                            f"[第 {idx} 页] 内容溢出容器: '{a['name']}' 底部超出所属卡片 '{b['name']}'"
+                        add_issue(idx,
+                            f"内容溢出容器: '{a['name']}' 底部超出所属卡片 '{b['name']}'"
                         )
                         continue
 
-                issues.append(
-                    f"[第 {idx} 页] 碰撞冲突: {a['kind']} '{a['name']}' 与 {b['kind']} '{b['name']}' 发生边界框交叠"
+                add_issue(idx,
+                    f"碰撞冲突: {a['kind']} '{a['name']}' 与 {b['kind']} '{b['name']}' 发生边界框交叠"
                 )
 
     if expected_font:
-        unexpected = [f for f in fonts_found if f != expected_font]
+        unexpected = sorted(fonts_found - {expected_font})
         if unexpected:
-            issues.append(f"[全局字体不一致] 期望字体 '{expected_font}'，但检测到其他字体: {unexpected}")
+            add_issue(None, f"[全局字体不一致] 期望字体 '{expected_font}'，但检测到其他字体: {unexpected}")
     elif len(fonts_found) > 2:
-        issues.append(f"[全局字体警告] 全篇检测到过多字体混用 ({len(fonts_found)} 种): {sorted(fonts_found)}")
+        add_issue(None, f"[全局字体警告] 全篇检测到过多字体混用 ({len(fonts_found)} 种): {sorted(fonts_found)}")
 
+    return {"issues": issues, "fonts": sorted(fonts_found)}
+
+def check_pptx(pptx_path, expected_font=None):
+    prs = Presentation(pptx_path)
+    report = analyze_pptx(prs, expected_font)
+    issues = report["issues"]
+    fonts_found = report["fonts"]
     print(f"=== PPTX QA 门禁检查报告 v12: {pptx_path} (共 {len(prs.slides)} 页) ===")
     print(f"检测到的字体集合: {sorted(fonts_found) if fonts_found else ['(继承母版默认)']}")
     if not issues:
@@ -177,7 +186,8 @@ def check_pptx(pptx_path, expected_font=None):
     else:
         print(f"[FAIL] 共发现 {len(issues)} 项排版/格式问题，请修复后再交付：")
         for item in issues:
-            print("  -", item)
+            prefix = f"[第 {item['page']} 页] " if item["page"] is not None else ""
+            print("  -", prefix + item["message"])
         return 1
 
 if __name__ == "__main__":

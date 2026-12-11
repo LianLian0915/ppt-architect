@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "review": {
+      "command": "python3",
+      "args": ["${PLUGIN_ROOT}/review/server.py"]
+    }
+  }
+}

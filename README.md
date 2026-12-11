@@ -79,6 +79,10 @@ chmod +x install.sh
 
 ---
 
+### 3. ChatGPT 与 Antigravity 共用审阅台
+
+[在浏览器查看示例](review/panel.html)，或按[双端接入指南](review/README.md)启用插件。两端可从模板库选取网页排版参考，将制作说明发到对话，也可查看 PPTX 页面结构并定位排版问题。
+
 ## 二、 核心能力与升级亮点
 
 1. **渐进式披露瘦身（`SKILL.md` + `references/`）**：入口文件仅 4KB 级核心路由与铁律，按需加载改写或新建规范，节省 70%+ 常驻上下文。
