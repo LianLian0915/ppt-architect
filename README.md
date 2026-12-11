@@ -1,6 +1,6 @@
 # PPT Architect Skill v13（咨询级无“AI味”演示文稿技能包 · Antigravity / Codex / ChatGPT 旁路隔离版）
 
-专为 **Google Antigravity (agy)** 与 **OpenAI Codex CLI** 设计的工程化 Agent Skill，同时通过独立旁路目录 `chatgpt/` 完整兼容 **ChatGPT 桌面版（Custom GPT 与本地 MCP 插件）**，确保各平台互不污染。
+专为 **Google Antigravity (agy)** 与 **OpenAI Codex CLI** 设计的工程化 Agent Skill，同时通过独立旁路目录 `chatgpt/` 提供 **ChatGPT 私有插件、Custom GPT 与本地 MCP** 三种接入方式，确保各平台互不污染。
 
 ---
 
@@ -25,7 +25,11 @@ ppt-architect/
 └── chatgpt/                        # ChatGPT 桌面版独立旁路适配包（完全隔离，不影响 agy/Codex）
     ├── GPT_INSTRUCTIONS.md         # 8000 字符内扁平化合并指令（适配 Custom GPT / Custom Instructions）
     ├── mcp_server.py               # ChatGPT 桌面版本地 FastMCP 插件入口脚本
-    └── README_CHATGPT.md           # Custom GPT 与本地 MCP 连接器配置说明
+    ├── README_CHATGPT.md           # 三种 ChatGPT 接入方式
+    ├── build_plugin.py             # 构建并验证 ChatGPT 私有插件 ZIP
+    └── plugin/
+        ├── plugin.json             # Agent Plugins 1.0 清单
+        └── runtime-adapter.md      # ChatGPT 运行环境适配规则
 ```
 
 ---
@@ -69,6 +73,7 @@ chmod +x install.sh
 
 ### 2. ChatGPT 桌面版 / Custom GPT
 请直接参阅 **`chatgpt/README_CHATGPT.md`**：
+- **ChatGPT 私有插件（推荐）**：从 GitHub Releases 获取 `ppt-architect-chatgpt.zip`（若维护者已上传），或用 Python 3.10+ 执行 `python chatgpt/build_plugin.py` 构建。然后在支持 Plugin Creator 的 ChatGPT 账户中上传 ZIP 并请求注册为自己的私有插件。仓库 URL 不是插件安装链接，私有插件也不会自动对其他用户可见。
 - **Custom GPT 模式**：将 `chatgpt/GPT_INSTRUCTIONS.md` 粘贴至 Instructions，开启 Code Interpreter 并上传 `assets/template.html`、`scripts/inspect_pptx.py`、`scripts/qa_check_pptx.py`。
 - **本地 MCP 插件模式**：在 ChatGPT 桌面版 MCP 配置中接入 `chatgpt/mcp_server.py`，即可直接扫描本机文件夹并运行 QA 门禁。
 

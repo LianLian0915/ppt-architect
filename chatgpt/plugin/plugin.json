@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ppt-architect",
+  "version": "0.1.0",
+  "description": "咨询级 PPT 架构与制作工作流：SCQA 叙事、旧稿改写、HTML 排版、可编辑 PPTX 与交付质量检查。",
+  "author": {
+    "name": "LianLian0915"
+  },
+  "repository": "https://github.com/LianLian0915/ppt-architect",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "PPT Architect",
+        "shortDescription": "咨询级PPT架构、设计与校验",
+        "longDescription": "将技术文档、业务数据或旧演示文稿转化为咨询级 PPT；内置 SCQA、行动标题、4 套色板、9 种版式、HTML 母版、PPTX 结构分析与 QA 参考代码。文件生成、图像生成、渲染和脚本执行取决于当前 ChatGPT 环境可用工具；未部署独立 MCP 服务。",
+        "developerName": "LianLian0915",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive"
+        ],
+        "defaultPrompt": [
+          "根据我的年度工作资料，先列出一份咨询级年度汇报 PPT 大纲。",
+          "帮我将旧 PPT 改写为结论先行、版式统一的技术汇报。",
+          "请按 PPT Architect 流程制作可编辑的演示文稿并检查排版。"
+        ]
+      }
+    }
+  }
+}

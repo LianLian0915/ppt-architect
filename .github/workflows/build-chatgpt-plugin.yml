@@ -1,0 +1,32 @@
+name: Build ChatGPT plugin
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'SKILL.md'
+      - 'CHATGPT_INSTRUCTIONS.md'
+      - 'assets/**'
+      - 'references/**'
+      - 'scripts/**'
+      - 'chatgpt/**'
+      - '.github/workflows/build-chatgpt-plugin.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python chatgpt/build_plugin.py
+      - run: python chatgpt/build_plugin.py --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ppt-architect-chatgpt
+          path: dist/ppt-architect-chatgpt.zip
+          if-no-files-found: error
