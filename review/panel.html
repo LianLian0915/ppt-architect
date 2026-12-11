@@ -394,7 +394,10 @@
     picker.replaceChildren(...data.slides.map((slide, index) =>
       new Option(String(index + 1).padStart(2, "0") + " / " + data.slides.length, index)));
     byId("source").textContent = data.example ? "示例 · " + data.filename : data.filename;
-    byId("finding-count").textContent = data.issue_count ? data.issue_count + " 项问题" : "通过";
+    const warningCount = data.warnings?.length ?? 0;
+    byId("finding-count").textContent = data.issue_count || warningCount
+      ? data.issue_count + " 项问题" + (warningCount ? "，" + warningCount + " 项建议" : "")
+      : "通过";
     byId("fonts").textContent = "已检测到的显式字体：" + (data.fonts.join("、") || "无，可能继承母版");
     showPage(0);
   }
@@ -422,7 +425,10 @@
     const found = report.issues.filter(issue => issue.page === page + 1).length;
     byId("page-summary").textContent = found ? "本页有 " + found + " 项已列出的问题" :
       allIssuesListed ? "本页未检测到排版问题" : "本页详情可能未列出";
-    byId("findings").replaceChildren(...report.issues.map(issue => {
+    const warnings = (report.warnings ?? []).map(warning => ({
+      ...warning, message: "视觉建议 · " + warning.message
+    }));
+    byId("findings").replaceChildren(...[...report.issues, ...warnings].map(issue => {
       const row = document.createElement("li");
       if (issue.page == null) row.textContent = issue.message;
       else {

@@ -1,18 +1,11 @@
 #!/usr/bin/env python3
 """
-PPT Architect — ChatGPT 桌面版本地 MCP 插件入口 (FastMCP Server)
+PPT Architect — ChatGPT 桌面版本地 MCP 插件入口 (FastMCP Server v14)
 在不修改核心 scripts/*.py 接口的前提下，将解构、QA 门禁与视觉预览封装为标准 MCP Tools 与 Resources。
-
-依赖安装:
-  pip install mcp python-pptx
-
-启动测试:
-  python3 mcp_server.py
 """
 import os
 import io
 import sys
-import json
 import contextlib
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -53,14 +46,14 @@ def inspect_pptx_tool(pptx_path: str, json_out: str = "") -> str:
 
 
 @mcp.tool()
-def qa_check_pptx_tool(pptx_path: str, expected_font: str = "") -> str:
-    """对生成的 .pptx 执行交付前强制 QA 门禁：检测元素重叠、表格换行溢出、越界及全篇字体一致性。"""
+def qa_check_pptx_tool(pptx_path: str, expected_font: str = "", strict_visual: bool = False) -> str:
+    """对生成的 .pptx 执行交付前强制 QA 门禁：检测元素重叠、表格换行溢出、越界、字体一致性及纯文字视觉密度。"""
     if not os.path.exists(pptx_path):
         return f"[ERROR] 文件不存在: {pptx_path}"
     buf = io.StringIO()
     font_arg = expected_font.strip() or None
     with contextlib.redirect_stdout(buf):
-        exit_code = qa_check_pptx.check_pptx(pptx_path, font_arg)
+        exit_code = qa_check_pptx.check_pptx(pptx_path, font_arg, strict_visual)
     return f"EXIT_CODE={exit_code}\n" + buf.getvalue()
 
 
@@ -77,7 +70,7 @@ def render_preview_tool(pptx_path: str, out_path: str = "preview_grid.png", cols
 
 @mcp.resource("ppt://template/html")
 def get_html_template() -> str:
-    """获取标准 1280x720 (16:9) 咨询级演示文稿 HTML 母版（含 4 套主题色板与 9 种版式）。"""
+    """获取标准 1280x720 (16:9) 咨询与科研级演示文稿 HTML 母版（含 4 套主题色板与 10+ 种版式）。"""
     path = os.path.join(ASSETS_DIR, "template.html")
     with open(path, "r", encoding="utf-8") as f:
         return f.read()
@@ -93,7 +86,7 @@ def get_rewrite_rules() -> str:
 
 @mcp.resource("ppt://rules/new-deck")
 def get_new_deck_rules() -> str:
-    """获取新方案 SCQA 规划、分级信息密度与 9 版式编排规范。"""
+    """获取新方案数据池编译、故事线脊柱 MECE 校验与视觉图式映射规范。"""
     path = os.path.join(REFS_DIR, "route_new_deck.md")
     with open(path, "r", encoding="utf-8") as f:
         return f.read()
@@ -101,7 +94,7 @@ def get_new_deck_rules() -> str:
 
 @mcp.resource("ppt://rules/visual-charts")
 def get_visual_chart_rules() -> str:
-    """获取主动生图配额、主题色板字典与 PPTX 卡片容器高保真导出规范。"""
+    """获取主动生图配额、主题色板字典与 PPTX 卡片容器/箭头连接器高保真导出规范。"""
     path = os.path.join(REFS_DIR, "visual_and_charts.md")
     with open(path, "r", encoding="utf-8") as f:
         return f.read()

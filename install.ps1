@@ -21,7 +21,7 @@ function Install-SkillTo($DestDir) {
     Copy-Item -Force (Join-Path $ScriptDir "references\*.md") $RefsDest
     Copy-Item -Force (Join-Path $ScriptDir "assets\template.html") (Join-Path $AssetsDest "template.html")
     Copy-Item -Force (Join-Path $ScriptDir "scripts\*.py") $ScriptsDest
-    Write-Host "[OK] 已安装 $SkillName (v12) 到: $DestDir" -ForegroundColor Green
+    Write-Host "[OK] 已安装 $SkillName (v14) 到: $DestDir" -ForegroundColor Green
 }
 
 switch ($Target) {

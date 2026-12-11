@@ -89,6 +89,7 @@ def review_pptx(filename: str, content_base64: str, expected_font: str = "") -> 
             "slides": [slide_preview(slide, deck.slide_width, deck.slide_height) for slide in deck.slides],
             "issues": [{"page": issue["page"], "message": issue["message"][:240]} for issue in issues[:120]],
             "issue_count": len(issues),
+            "warnings": report["warnings"],
             "fonts": [font[:80] for font in report["fonts"][:20]],
         }
     except (binascii.Error, zipfile.BadZipFile, PackageNotFoundError, XMLSyntaxError,

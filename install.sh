@@ -32,7 +32,7 @@ install_to() {
   cp "$SCRIPT_DIR/assets/template.html" "$target_dir/assets/template.html"
   cp "$SCRIPT_DIR/scripts/"*.py "$target_dir/scripts/"
   chmod +x "$target_dir/scripts/"*.py
-  echo "[OK] 已安装 $SKILL_NAME (v12) 到: $target_dir"
+  echo "[OK] 已安装 $SKILL_NAME (v14) 到: $target_dir"
 }
 
 MODE="${1:---all}"
