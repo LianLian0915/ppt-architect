@@ -85,6 +85,10 @@
   .template-card .source-link { display: flex; align-items: center; min-height: 44px; padding: 6px 8px; color: var(--ink); text-align: left; font-size: 13px; }
   .layout-sample { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #fff; border: 1px solid #a4b1bf; }
   .layout-sample i { position: absolute; display: block; background: #d7e6f4; border-top: 2px solid #205a8d; }
+  img.layout-sample, .strategy-pages img { display: block; width: 100%; height: auto; }
+  .strategy-pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; margin-bottom: 12px; }
+  .strategy-pages figure { margin: 0; }
+  .strategy-pages figcaption { font-size: 14px; }
   .template-form { display: grid; gap: 8px; padding-bottom: 12px; }
   @media (min-width: 650px) { .template-fields { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; } }
   .template-form textarea { font: inherit; min-height: 8rem; resize: vertical; }
@@ -109,6 +113,11 @@
       <button id="template-clear" type="button" disabled>清除版式选择</button>
     </div>
     <div class="template-grid" id="template-grid" aria-label="排版预设"></div>
+    <div class="strategy-pages" id="strategy-pages" hidden>
+      <figure><img src="previews/strategy-cover.webp" alt="深蓝渐变封面，标题居中"><figcaption>封面</figcaption></figure>
+      <figure><img src="previews/strategy-roadmap.webp" alt="白底内容页，按紫、蓝、绿三栏排列阶段目标"><figcaption>三阶段路线图</figcaption></figure>
+      <figure><img src="previews/strategy-decision.webp" alt="深蓝收尾页，分行列出待确认事项"><figcaption>评审决策</figcaption></figure>
+    </div>
     <div class="template-form" id="template-form">
       <div class="template-fields">
         <label>制作主题
@@ -191,6 +200,8 @@
   let connected = false;
   let requestId = 0;
   const layouts = [
+    {id: "strategy", category: "technical", name: "科技战略蓝",
+      plan: "采用 PPT Architect 内置母版 assets/template.html 的 strategy 主题（16:9）。封面用深蓝渐变、居中标题；内容页用白底、蓝色标题竖线和通栏页脚。架构分支与三阶段路线图依次用紫（#6250D3）、蓝（#075CCB）、绿（#087E69）。每阶段列出交付物与验收条件。用深蓝决策页收尾，列出待定事项、负责人和评审时间。请用本次资料替换示例，用 PowerPoint 原生文本和形状绘制路线图。"},
     {id: "business", name: "商务提案", source: "Slidesgo 商务模板", url: "https://slidesgo.com/business",
       plan: "结论标题占整行。主体左侧约 40% 放行动要点，右侧放证据或插图。深蓝强调，页脚保留章节和页码。",
       boxes: [[8, 13, 84, 16], [8, 40, 31, 44], [44, 40, 48, 44]]},
@@ -234,18 +245,21 @@
   }
 
   function renderTemplates() {
+    byId("strategy-pages").hidden = selectedLayout?.id !== "strategy";
     const filter = byId("template-filter").value;
     byId("template-clear").disabled = !selectedLayout;
-    byId("template-grid").replaceChildren(...layouts.filter(layout => filter === "all" || layout.id === filter).map(layout => {
+    byId("template-grid").replaceChildren(...layouts.filter(layout => filter === "all" || (layout.category || layout.id) === filter).map(layout => {
       const card = document.createElement("div");
       card.className = "template-card";
       const choose = document.createElement("button");
       choose.type = "button";
       choose.setAttribute("aria-pressed", String(selectedLayout === layout));
-      const sample = document.createElement("span");
+      const sample = layout.id === "strategy"
+        ? byId("strategy-pages").querySelector("img").cloneNode(false)
+        : document.createElement("span");
       sample.className = "layout-sample";
       sample.setAttribute("aria-hidden", "true");
-      for (const [left, top, width, height] of layout.boxes) {
+      for (const [left, top, width, height] of layout.boxes || []) {
         const block = document.createElement("i");
         Object.assign(block.style, {left: left + "%", top: top + "%", width: width + "%", height: height + "%"});
         sample.append(block);
@@ -255,6 +269,7 @@
       choose.append(sample, name);
       choose.addEventListener("click", () => {
         selectedLayout = layout;
+        byId("strategy-pages").hidden = layout.id !== "strategy";
         resetTemplateOutput();
         templateStatus.textContent = "已选择" + layout.name + "版式。";
         byId("template-clear").disabled = false;
@@ -262,6 +277,8 @@
           button.setAttribute("aria-pressed", String(button === choose));
         }
       });
+      card.append(choose);
+      if (!layout.url) return card;
       const link = document.createElement("a");
       link.className = "source-link";
       link.href = layout.url;
@@ -278,7 +295,7 @@
           templateStatus.textContent = "应用未能打开模板库。可从链接菜单复制地址后在浏览器打开。";
         }
       });
-      card.append(choose, link);
+      card.append(link);
       return card;
     }));
   }

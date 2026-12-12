@@ -27,7 +27,14 @@ mcp = FastMCP("PPT Architect Review", host="127.0.0.1", stateless_http=True)
 
 @mcp.resource(URI, mime_type="text/html;profile=mcp-app")
 def review_page() -> str:
-    return (HERE / "panel.html").read_text(encoding="utf-8")
+    html = (HERE / "panel.html").read_text(encoding="utf-8")
+
+    # Embedded MCP views have no relative file server.
+    def embed_preview(match):
+        data = (HERE / match[1]).read_bytes()
+        return 'src="data:image/webp;base64,' + base64.b64encode(data).decode("ascii") + '"'
+
+    return re.sub(r'src="(previews/[a-z-]+\.webp)"', embed_preview, html)
 
 
 @mcp.tool(meta={"ui": {"resourceUri": URI}})
