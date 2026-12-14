@@ -14,8 +14,8 @@ SLOTS = {
     'T02':grid(1,4), 'T03':grid(3,1), 'T04':grid(4,1),
     'T05':grid(2,1,h=365)+[[63,548,1154,88]],
     'T06':grid(2,1), 'T07':[[63,158,675,475],[765,158,450,222],[765,408,450,225]],
-    'T08':grid(3,2), 'T09':grid(3,1,h=324)+grid(3,1,508,125),
-    'T10':grid(1,1), 'T11':[[63,158,245,325],[334,158,540,325],[900,158,315,325],[63,510,1152,120]],
+    'T08':[[63+414*j,194+256*i,326,146] for i in range(2) for j in (range(3) if not i else reversed(range(3)))], 'T09':grid(3,1,h=324)+grid(3,1,508,125),
+    'T10':grid(1,1), 'T11':[[63,194,225,222],[442,194,396,222],[992,194,225,222],[63,520,1154,108]],
     'T12':grid(2,1,h=325)+[[63,505,1152,126]],
     'T13':[[63,158,665,320],[752,158,464,320]]+grid(2,1,502,130),
     'T14':[[63,165,420,430],[513,193,704,396],[63,616,1154,52]],
@@ -41,8 +41,16 @@ def compose(page):
         e=dict(id=f'block{i+1}',type='text',x=x,y=y,w=w,h=h)
         if cover:
             e.update(align='center',color='#FFFFFF',role='title' if i==0 else 'subtitle')
+        if key in ['T08','T11']:
+            e.update(type='rect',role='node',align='center',line=1.28)
+            if key=='T11' and i==1:
+                e.update(fill='#102F83',color='#FFFFFF',bold=True)
         e.update(block)
         elements.append(e)
+    if key=='T08' and 'links' not in page:
+        nodes=elements[-len(blocks):]
+        page=dict(page,links=[{'from':a['id'],'to':b['id'],'label':block.get('output','')}
+                              for a,b,block in zip(nodes,nodes[1:],blocks)])
     return {**{k:v for k,v in page.items() if k not in ['title','subtitle','blocks']},
             'cover':cover,'elements':elements}
 
@@ -55,5 +63,6 @@ if __name__=='__main__':
     if target.exists():
         parser.error('已有 deck.json，请在新项目内创建草稿')
     deck=read(args.story)
+    deck.setdefault('editorialReview','strict')
     deck['slides']=[compose(s) for s in deck['slides']]
     save(target,validate(deck,target.parent))

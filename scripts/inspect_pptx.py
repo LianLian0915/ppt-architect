@@ -4,6 +4,7 @@
 提取画布尺寸、可用母版版式、主题色板、已用字体及每页形状坐标与文本/表格/图表摘要。
 用法: python3 inspect_pptx.py <old_deck.pptx> [--json-out inspect_report.json]
 """
+import re
 import sys
 import json
 import zipfile
@@ -117,7 +118,20 @@ def inspect_pptx(pptx_path, json_out=None):
                 has_chart = True
             shapes_info.append(entry)
 
+        notes = slide.notes_slide.notes_text_frame if slide.has_notes_slide else None
+        notes = notes.text if notes is not None else ""
+        visible = " ".join(sh.text for sh in slide.shapes if sh.has_text_frame)
+        terms = r"(?<![A-Za-z0-9])\d+(?:\.\d+)?%?"
+        extra = sorted(set(re.findall(terms, notes))-set(re.findall(terms, visible)))
+        arrows=sum(1 for tag in slide._element.iter()
+                   if str(tag.tag).endswith(('}headEnd','}tailEnd')) and tag.get('type','none')!='none')
         slides_report.append({
+            "notes": notes,
+            "numbers_only_in_notes": extra,
+            "image_count": sum(sh.shape_type==13 for sh in slide.shapes),
+            "arrow_count": arrows,
+            "connector_count": sum(sh.shape_type==9 for sh in slide.shapes),
+            "missing_material": len(re.findall('待提供|待补充',visible)),
             "slide_num": s_idx,
             "layout_name": slide.slide_layout.name,
             "shape_count": len(shapes_info),

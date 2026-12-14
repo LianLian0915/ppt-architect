@@ -1,0 +1,20 @@
+{
+  "theme":"huayan-modern",
+  "editorialReview":"strict",
+  "slides":[
+    {"id":"cover","layout":"T01","blocks":[{"text":"服务响应时间复盘"},{"text":"教学样例 · 合成数据，不代表真实系统"}]},
+    {"id":"flow","layout":"T11","intent":"architecture","title":"一次查询如何经过校验、执行和复核？",
+     "claim":"记录每个环节的开始与结束，才能定位等待发生在哪里。",
+     "subtitle":"示意架构。时间记录由执行服务写入，复核端只接收结果。",
+     "evidence":"教学用接口定义，非实际部署拓扑",
+     "blocks":[{"id":"input","text":"请求入口\n校验字段"},{"id":"engine","text":"执行服务\n等待队列 → 计算结果"},{"id":"check","text":"复核端\n检查返回值"},{"id":"store","text":"计时记录    /    请求 ID、入队、开始执行、返回时间"}],
+     "links":[{"from":"input","to":"engine","label":"有效请求"},{"from":"engine","to":"check","label":"返回结果"},{"from":"engine","to":"store","label":"写入时间戳","x":660,"y":452}],
+     "notes":"先说清何时入队、何时开始计算。仅凭一次总耗时无法判断瓶颈。"},
+    {"id":"timing","layout":"T16","title":"三个样本中，排队用时都超过了计算用时",
+     "subtitle":"同一计时口径下的三个模拟请求。小样本可用来说明排查方法，不能推断线上分布。",
+     "claim":"应先检查队列积压。","evidence":"教学样例，模拟请求 A、B、C 的两个耗时分量。","transition":"用执行服务的入队和执行时间戳拆分等待与计算。",
+     "blocks":[{"type":"chart","unit":"毫秒","focus":0,"insight":"样本 B 的排队时间比计算多 60 毫秒。","rows":[["请求","排队","计算"],["A",60,20],["B",90,30],["C",80,25]]},
+     {"text":"以请求 B 为例\n\n排队 90 毫秒，计算 30 毫秒。两段合计 120 毫秒，排队占 75%。\n\n下一步对照队列长度和并发数，检查是否存在积压。","line":1.35}],
+     "notes":"排队时间由执行开始减入队时间得到。没有队列长度记录，暂时无法判断具体成因。"}
+  ]
+}
