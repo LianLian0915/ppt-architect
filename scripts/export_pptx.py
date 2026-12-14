@@ -15,7 +15,8 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Pt
 
-from project import MASTER, check, formula, themes, save
+from narrative import links_for,review
+from project import digest, MASTER, check, formula, themes, save
 from qa_check_pptx import analyze_pptx
 
 
@@ -63,14 +64,25 @@ def draw(slide,e,t,sx,sy):
     if kind=='image':
         stream = BytesIO(base64.b64decode(e['src'].split(',')[1]))
         iw,ih = Image.open(stream).size
+        crop=e.get('crop',{})
+        l,r,u,d=[crop.get(k,0) for k in ('left','right','top','bottom')]
+        cw,ch=iw*(1-l-r),ih*(1-u-d)
         if e.get('fit')=='cover':
-            obj = shapes.add_picture(stream,x,y,w,h)
-            obj.crop_left = obj.crop_right = max(0,(1-w*ih/(h*iw))/2)
-            obj.crop_top = obj.crop_bottom = max(0,(1-h*iw/(w*ih))/2)
+            scale=max(w/cw,h/ch)
+            dx,dy=(cw-w/scale)/(2*iw),(ch-h/scale)/(2*ih)
+            l,r,u,d=l+dx,r+dx,u+dy,d+dy
+            a,b=w,h
         else:
-            scale = min(w/iw,h/ih)
-            a,b = round(iw*scale),round(ih*scale)
-            obj = shapes.add_picture(stream,x+(w-a)//2,y+(h-b)//2,a,b)
+            scale=min(w/cw,h/ch)
+            a,b=round(cw*scale),round(ch*scale)
+        obj=shapes.add_picture(stream,x+(w-a)//2,y+(h-b)//2,a,b)
+        obj.crop_left,obj.crop_right,obj.crop_top,obj.crop_bottom=l,r,u,d
+    elif kind=='video' and e.get('src'):
+        movie=BytesIO(base64.b64decode(e['src'].split(',')[1]))
+        poster=BytesIO(base64.b64decode(e['poster'].split(',')[1])) if e.get('poster') else None
+        ratio=e.get('ratio',w/h)
+        a,b=min(w,round(h*ratio)),min(h,round(w/ratio))
+        obj=shapes.add_movie(movie,x+(w-a)//2,y+(h-b)//2,a,b,poster_frame_image=poster,mime_type='video/mp4')
     elif kind=='chart':
         header,*rows = e['rows']
         data = CategoryChartData()
@@ -82,15 +94,34 @@ def draw(slide,e,t,sx,sy):
         chart = obj.chart
         chart.font.name = t['font']
         chart.font.size = Pt(12)
+        plot = chart.plots[0]
+        if not line:
+            plot.gap_width = 60
+        plot.has_data_labels = e.get('labels',len(rows)<=10)
+        if plot.has_data_labels:
+            plot.data_labels.show_value = True
+            plot.data_labels.font.bold = True
+            plot.data_labels.font.size = Pt(13)
+            plot.data_labels.font.color.rgb = rgb(t['text'])
+        if e.get('unit'):
+            chart.value_axis.has_title = True
+            chart.value_axis.axis_title.text_frame.text = e['unit']
+        if not line and min(float(v) for row in rows for v in row[1:])>=0:
+            chart.value_axis.minimum_scale = 0
         chart.has_legend = True
         chart.legend.position = XL_LEGEND_POSITION.BOTTOM
         chart.legend.include_in_layout = False
         for i,series in enumerate(chart.series):
             color = [t['primary'],'#1684CC','#B85D14','#269446'][i%4]
+            if 'focus' in e:
+                color = e.get('highlight','#D34F23') if i==e['focus'] else ['#47658A','#92ABC3','#688378','#966F45'][i%4]
             if line:
+                series.format.line.width=Pt(3 if e.get('focus',i)==i else 2)
                 series.format.line.color.rgb = rgb(color)
             else:
                 paint(series.format,color)
+                for k in e.get('highlights',[]):
+                    paint(series.points[k].format,e.get('highlight','#D34F23'))
     elif kind=='table':
         rows = e['rows']
         obj = shapes.add_table(len(rows),len(rows[0]),x,y,w,h)
@@ -130,6 +161,7 @@ def export(path):
         out = folder/(state['version']+'.pptx')
         apply(path.parent,deck,out)
         report = analyze_pptx(Presentation(str(out)))
+        report['sha256']=digest(out.read_bytes())
         save(out.with_suffix('.qa.json'),report)
         print(out)
         if report['issues']:
@@ -163,6 +195,19 @@ def export(path):
             if e.get('font'):
                 allowed.add(e['font'])
             draw(slide,e,t,prs.slide_width/1280,prs.slide_height/720)
+        for i,(points,link,box) in enumerate(links_for(s)):
+            for j,(a,b) in enumerate(zip(points,points[1:])):
+                edge=slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT,
+                    *[round(v*dim/size) for v,dim,size in zip((*a,*b),[prs.slide_width,prs.slide_height]*2,[1280,720]*2)])
+                edge.name=f'connector_{i}_{j}'
+                edge.line.color.rgb=rgb(link.get('color',t['primary']))
+                edge.line.width=Pt(2.4)
+                if j==len(points)-2:
+                    tip=OxmlElement('a:tailEnd')
+                    tip.set('type','triangle')
+                    edge.line._get_or_add_ln().append(tip)
+            if box:
+                draw(slide,box,t,prs.slide_width/1280,prs.slide_height/720)
         slide.notes_slide.notes_text_frame.text = s.get('notes','')
     target = path.parent/'output'
     target.mkdir(exist_ok=True)
@@ -170,6 +215,8 @@ def export(path):
     with file.open('xb') as stream:
         prs.save(stream)
     report = analyze_pptx(Presentation(str(file)),','.join(sorted(allowed)))
+    report['content']=review(deck)
+    report['sha256']=digest(file.read_bytes())
     save(file.with_suffix('.qa.json'),report)
     print(file)
     if report['issues']:

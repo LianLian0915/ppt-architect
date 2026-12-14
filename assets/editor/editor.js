@@ -39,36 +39,49 @@ function pick(accept,callback){
 function snapshot(){return {deck:clone(deck),index}}
 function changed(prev){
   undo.push(prev);if(undo.length>35)undo.shift();
-  redo=[];dirty=true;render();
+  redo=[];dirty=true;render();autosave();
 }
 function edit(fn){const prev=snapshot();fn();changed(prev)}
 function restore(from,to){
   if(!from.length)return;
-  to.push(snapshot());({deck,index}=from.pop());selected=null;dirty=true;render();
+  to.push(snapshot());({deck,index}=from.pop());selected=null;dirty=true;render();autosave();
 }
 function graph(parent,e,t){
   const c=node(parent,'canvas');c.width=e.w*2;c.height=e.h*2;
   const g=c.getContext('2d');g.scale(2,2);
   const [header,...rows]=e.rows;
   const nums=rows.flatMap(r=>r.slice(1).map(Number));
-  const min=Math.min(0,...nums),max=Math.max(0,...nums);
+  const bottom=Math.min(0,...nums),top=Math.max(0,...nums);
+  const approx=(top-bottom||1)/5,base=10**Math.floor(Math.log10(approx));
+  const tick=base*[1,2,2.5,5,10].find(n=>n*base>=approx);
+  const min=Math.floor(bottom/tick)*tick,max=Math.ceil(top/tick)*tick||tick;
   const step=(e.w-90)/rows.length, x=i=>70+(i+.5)*step;
-  const y=v=>20+(max-v)*(e.h-90)/(max-min||1);
+  const y=v=>39+(max-v)*(e.h-121)/(max-min||1);
   g.font='16px sans-serif';g.textAlign='center';
-  for(let i=0;i<5;i++){
-    let v=min+(max-min)*i/4;
+  if(e.unit)g.fillText(e.unit,41,17,80);
+  for(let i=0;i<=Math.round((max-min)/tick);i++){
+    let v=min+tick*i;
     g.fillStyle='#d5dfec';g.fillRect(65,y(v),e.w-85,1);
     g.fillStyle=t.text;g.fillText(+v.toPrecision(4),31,y(v)+5);
   }
   rows.forEach((r,i)=>g.fillText(r[0],x(i),e.h-42,step));
   header.slice(1).forEach((key,j)=>{
-    g.strokeStyle=g.fillStyle=[t.primary,'#1684CC','#B85D14','#269446'][j%4];
+    g.strokeStyle=g.fillStyle=e.focus!=null?(j===e.focus?(e.highlight||'#D34F23'):['#47658A','#92ABC3','#688378','#966F45'][j%4]):[t.primary,'#1684CC','#B85D14','#269446'][j%4];
     g.lineWidth=3;g.beginPath();
     const w=step*.7/(header.length-1);
     rows.forEach((r,i)=>{
       const v=y(+r[j+1]);
+      if(e.labels??(rows.length<=10)){
+        g.save();g.font='bold 18px sans-serif';g.fillStyle=t.text;
+        g.fillText(r[j+1],e.kind==='line'?x(i):x(i)-step*.35+(j+.5)*w,v+(+r[j+1]<0?18:-9),e.kind==='line'?step:w+6);
+        g.restore();
+      }
       if(e.kind==='line'){g.lineTo(x(i),v);g.fillRect(x(i)-3,v-3,6,6)}
-      else g.fillRect(x(i)-step*.35+j*w,v,w-2,y(0)-v);
+      else {
+        g.save();
+        if(e.highlights?.includes(i))g.fillStyle=e.highlight||'#D34F23';
+        g.fillRect(x(i)-step*.35+j*w,v,w-2,y(0)-v);g.restore();
+      }
     });
     g.stroke();g.fillText('■ '+key,e.w*(j+0.5)/(header.length-1),e.h-10);
   });
@@ -91,7 +104,13 @@ function picture(parent,s,t,live=false){
       color,fontWeight:(e.bold??title)?700:400,textAlign:e.align||'left',lineHeight:e.line||1.15,
       backgroundColor:e.fill||(['rect','ellipse','video'].includes(e.type)?t.surface:'transparent')});
     if(e.type==='ellipse')n.style.borderRadius='50%';
-    if(e.type==='image'){const img=node(n,'img');img.src=e.src;img.style.objectFit=e.fit||'contain'}
+    if(e.type==='image')imageView(n,e);
+    else if(e.type==='formula'){
+      try{n.append(mathView(e.omml))}catch(err){n.textContent=e.text+'（仅说明文字）'}
+    }else if(e.type==='video'&&e.src){
+      const v=node(n,'video');v.poster=e.poster||'';v.src=e.src;v.controls=true;v.preload='none';
+      Object.assign(v.style,{width:'100%',height:'100%',objectFit:'contain'});
+    }
     else if(e.type==='table'){
       const table=node(n,'table');
       e.rows.forEach((row,i)=>{
@@ -105,9 +124,14 @@ function picture(parent,s,t,live=false){
     }else node(n,'div',e.text||'');
     if(live&&!s.locked&&!e.readonly){
       n.classList.add('live');
-      if(selected===e.id){n.classList.add('selected');node(n,'div','','handle')}
+      if(selected===e.id||multi.includes(e.id)){n.classList.add('selected');node(n,'div','','handle')}
       n.onpointerdown=ev=>{
         if(document.fullscreenElement||ev.button!==0||n.isContentEditable)return;
+        if(ev.target.tagName==='VIDEO'&&ev.offsetY>e.h-60)return;
+        if(!deck.source&&ev.shiftKey&&selected){
+          multi=[...new Set([...multi,selected,e.id])];selected=e.id;render();return;
+        }
+        multi=[];
         if(deck.source){selected=e.id;properties();return}
         const resize=ev.target.classList.contains('handle'),scale=paper.getBoundingClientRect().width/1280;
         const prev=snapshot(),start=clone(e);
@@ -129,6 +153,7 @@ function picture(parent,s,t,live=false){
       };
     }
   }
+  connections(paper,s,t);
   return wrap;
 }
 const observer=new ResizeObserver(entries=>entries.forEach(({target})=>target.fit()));
@@ -170,15 +195,19 @@ function properties(){
   field('底色',s.background||'#ffffff',v=>edit(()=>s.background=v),'color');
   field('版式','',v=>{if(v)edit(()=>layout(s,v))},
     [['','选择重排'],['two','双栏'],['three','三栏'],['stack','纵向'],['grid','两列网格']]);
+  button(p,'添加视频',()=>edit(()=>{selected=uuid();s.elements.push({id:selected,type:'video',text:'视频预留',x:64,y:160,w:640,h:360})}));
+  button(p,'添加公式',()=>edit(()=>{selected=uuid();s.elements.push({id:selected,type:'formula',text:'x',omml:'<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:r><m:t>x</m:t></m:r></m:oMath>',x:64,y:160,w:420,h:100,size:32})}));
   button(p,'添加文字',()=>edit(()=>{selected=uuid();s.elements.push({id:selected,type:'text',x:64,y:160,w:400,h:60,text:'新文字'})}));
   button(p,'添加图片',()=>pick('image/png,image/jpeg',file=>{
     const r=new FileReader();r.onload=()=>edit(()=>{selected=uuid();s.elements.push({id:selected,type:'image',src:r.result,x:64,y:160,w:420,h:280})});r.readAsDataURL(file)
   }));
   if(!e){node(p,'p','点击元素调整属性，拖动右下角改变尺寸。');return}
-  node(p,'h3','元素 · '+e.type);
+  node(p,'h3','元素 · '+e.type);selection(p,s,e);editLinks(p,s,e);
   if(e.type==='image'){
+    cropFields(p,e);
     button(p,'替换图片',()=>replaceImage(e));
     field('适配',e.fit||'contain',v=>edit(()=>e.fit=v),[['contain','完整'],['cover','居中裁剪']]);
+  }else if(e.type==='video'){button(p,'嵌入 MP4',()=>movie(e))
   }else if(e.rows){
     node(p,'small','每行一条，列之间用 | 分隔');
     area(p,e.rows.map(r=>r.join('|')).join('\n'),v=>{
@@ -186,12 +215,20 @@ function properties(){
       if(rows.some(r=>r.length!==rows[0].length)||e.type==='chart'&&(rows.length<2||rows[0].length<2||rows.slice(1).some(r=>r.slice(1).some(x=>!x.trim()||!Number.isFinite(+x)))))return alert('请检查列数和数值');
       edit(()=>{
         e.rows=rows;
+        if(e.focus>=rows[0].length-1)delete e.focus;
+        if(e.highlights)e.highlights=e.highlights.filter(i=>i<rows.length-1);
         if(e.dataId)for(const page of deck.slides)if(!page.locked)
           for(const other of page.elements)if(other.dataId===e.dataId&&other.rows)other.rows=clone(rows);
       });
     });
+    if(e.type==='chart'){
+      field('单位',e.unit||'',v=>edit(()=>e.unit=v));
+      field('重点系列',e.focus??-1,v=>edit(()=>{if(+v<0)delete e.focus;else e.focus=+v}),
+        [[-1,'各系列'],...e.rows[0].slice(1).map((a,i)=>[i,a])]);
+      field('强调色',e.highlight||'#D34F23',v=>edit(()=>e.highlight=v),'color');
+    }
     if(e.type==='chart')field('类型',e.kind||'bar',v=>edit(()=>e.kind=v),[['bar','柱形'],['line','折线']]);
-  }else if(e.type==='formula')node(p,'p','公式为近似预览。请在项目数据中同步更新 OMML 和说明。');
+  }else if(e.type==='formula')formulaEditor(p,e);
   else if(e.type!=='arrow'){
     area(p,e.text||'',v=>edit(()=>e.text=v)).id='words';
     field('字体',e.font||t.font,v=>edit(()=>e.font=v));
@@ -207,7 +244,7 @@ function properties(){
       e[k]=Math.min(max[k],Math.max('xy'.includes(k)?0:1,v));
     }),'number');
   }
-  button(p,'删除元素',()=>edit(()=>{s.elements=s.elements.filter(a=>a!==e);selected=null}));
+  button(p,'删除元素',()=>edit(()=>{s.elements=s.elements.filter(a=>a!==e);if(s.links)s.links=s.links.filter(l=>![l.from,l.to].includes(e.id));selected=null;multi=[]}));
 }
 function layout(s,v){
   const els=s.elements.filter(e=>!['title','subtitle','footer'].includes(e.role));
@@ -245,7 +282,7 @@ function gallery(){
 }
 function go(i){
   if(i<0||i>=deck.slides.length)return;
-  index=i;selected=null;
+  index=i;selected=null;multi=[];
   if(document.fullscreenElement){
     const old=document.fullscreenElement,box=picture(document.createDocumentFragment(),current(),theme(current()));
     old.replaceChildren(box.firstChild);old.fit=()=>old.firstChild.style.transform='scale('+Math.min(old.clientWidth/1280,old.clientHeight/720)+')';old.fit();
@@ -259,6 +296,7 @@ function render(){
   if(samples)return gallery();
   button(tools,'撤销',()=>restore(undo,redo),!undo.length);
   button(tools,'重做',()=>restore(redo,undo),!redo.length);
+  projectTools(tools);
   button(tools,'导入偏好',()=>pick('.json',async file=>{
     const pref=JSON.parse(await file.text());
     if(!Object.hasOwn(themes,pref.theme))throw Error('未知模板');
@@ -279,7 +317,7 @@ function render(){
     b.ondrop=ev=>{
       ev.preventDefault();if(deck.source)return;const j=Number(ev.dataTransfer.getData('text/plain'));
       if(Number.isInteger(j)&&deck.slides[j]&&!a.locked&&!deck.slides[j].locked)edit(()=>{
-        deck.slides.splice(i,0,...deck.slides.splice(j,1));index=i;selected=null;
+        deck.slides.splice(i,0,...deck.slides.splice(j,1));index=i;selected=null;multi=[];
       });
     };
   });
@@ -300,8 +338,10 @@ function render(){
   }
   const stage=node(center,'div');stage.id='stage';picture(stage,s,theme(s),true);
   const status=node(center,'div',theme(s).name+'　·　'+(s.locked?'页面已锁定':'编辑后下载 JSON，再生成完整预览确认'));status.id='status';
-  if(s.elements.some(e=>e.type==='formula'))node(center,'p','公式为近似预览，请核对正式稿的数学排版。');
+  if(s.elements.some(e=>e.type==='formula'))node(center,'p','浏览器支持常用数学结构。请核对正式稿字体与对齐。');
   if(!deck.source)node(center,'h3','演讲备注');if(!deck.source)area(center,s.notes||'',v=>edit(()=>s.notes=v)).disabled=!!s.locked;
+  if(!dirty)for(const issue of payload.critique.issues.filter(a=>a.page===s.id))
+    node(center,'p','内容复核 · '+issue.message);
   properties();list.children[index].scrollIntoView({block:'nearest'});
 }
 document.onfullscreenchange=()=>{if(!document.fullscreenElement)render()};

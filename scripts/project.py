@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 
+from narrative import review,links_for
 import jsonschema
 from lxml import etree
 
@@ -60,11 +61,16 @@ def validate(deck, base):
     for s in deck['slides']:
         if len({e['id'] for e in s['elements']}) != len(s['elements']):
             raise ValueError('重复元素 ID')
+        list(links_for(s))
         for e in s['elements']:
             t = e['type']
             if e['x']+e['w'] > 1280.01 or e['y']+e['h'] > 720.01:
                 raise ValueError('越界 '+e['id'])
-            if t == 'image':
+            crop=e.get('crop',{})
+            if any(not 0<=crop.get(k,0)<1 for k in ('left','right','top','bottom')) or any(
+                    crop.get(a,0)+crop.get(b,0)>=1 for a,b in [('left','right'),('top','bottom')]):
+                raise ValueError('裁剪范围无效')
+            if t == 'image' or (t=='video' and e.get('src')):
                 src = e['src']
                 if src.startswith('data:'):
                     data = base64.b64decode(src.split(',',1)[1], validate=True)
@@ -73,7 +79,14 @@ def validate(deck, base):
                     if not path.is_relative_to(base.resolve()):
                         raise ValueError('素材必须位于项目目录')
                     data = path.read_bytes()
-                e['src'] = image_uri(data)
+                if t=='video':
+                    if data[4:8]!=b'ftyp' or len(data)<16:
+                        raise ValueError('需要 MP4 文件')
+                    e['src']='data:video/mp4;base64,'+base64.b64encode(data).decode()
+                    if e.get('poster'):
+                        e['poster']=image_uri(base64.b64decode(e['poster'].split(',',1)[1],validate=True))
+                else:
+                    e['src'] = image_uri(data)
             if t == 'formula':
                 formula(e['omml'])
                 if not e.get('text'):
@@ -82,6 +95,9 @@ def validate(deck, base):
                 rows = e['rows']
                 if not rows or not rows[0] or any(len(r) != len(rows[0]) for r in rows):
                     raise ValueError('表格列数不一致')
+                if t=='chart' and ('focus' in e and not 0<=e['focus']<len(rows[0])-1 or
+                        any(i<0 or i>=len(rows)-1 for i in e.get('highlights',[]))):
+                    raise ValueError('重点系列或类别索引超出数据范围')
                 if t == 'chart' and (min(len(rows),len(rows[0])) < 2 or
                         any(not math.isfinite(float(x)) for r in rows[1:] for x in r[1:])):
                     raise ValueError('图表需要表头、类别和数字')
@@ -95,7 +111,7 @@ def snapshot(path):
 def fingerprint(deck):
     h = hashlib.sha256(dump([deck,themes()]).encode())
     for f in [MASTER/'master.pptx', MASTER/'bg-1.png', MASTER/'bg-2.png',
-              EDITOR/'index.html', EDITOR/'editor.js', Path(__file__).with_name('export_pptx.py'), Path(__file__).with_name('rewrite.py')]:
+              EDITOR/'index.html', EDITOR/'editor.js', EDITOR/'features.js', Path(__file__).with_name('narrative.py'), Path(__file__).with_name('export_pptx.py'), Path(__file__).with_name('rewrite.py')]:
         h.update(f.read_bytes())
     return h.hexdigest()
 
@@ -108,19 +124,24 @@ def preview(path, samples=False, compare=None):
         compare = path.parent/'original.json'
     if samples:
         deck['slides'] = deck['slides'][:3]
+    from history import diff
+    previous=None
     state_path = path.parent/'project.json'
     if not samples and state_path.exists():
         previous = read(path.parent/'previews'/read(state_path)['version']/'deck.json')
+        if not compare:
+            compare=path.parent/'previews'/read(state_path)['version']/'deck.json'
         updated = {s['id']:s for s in deck['slides']}
         for old in previous['slides']:
             new = updated.get(old['id'])
             if old.get('locked') and (new not in [old,dict(old,locked=False)] or
                     old.get('theme',previous['theme'])!=new.get('theme',deck['theme'])):
-                raise ValueError('锁定页必须先单独解锁 '+old['id'])
-    payload = dict(deck=deck, themes=themes(), samples=samples,
+                raise ValueError('锁定页必须先单独解锁 '+old['id']+' '+dump([c for c in diff(previous,deck) if c['page']==old['id']]))
+    critique = review(deck)
+    payload = dict(deck=deck, critique=critique, themes=themes(), samples=samples,
                    before=snapshot(compare) if compare else None,
                    backgrounds=[image_uri((MASTER/f'bg-{i}.png').read_bytes()) for i in [1,2]])
-    html = (EDITOR/'index.html').read_text(encoding='utf-8').replace('/*EDITOR*/',(EDITOR/'editor.js').read_text(encoding='utf-8'))
+    html = (EDITOR/'index.html').read_text(encoding='utf-8').replace('/*EDITOR*/',(EDITOR/'features.js').read_text(encoding='utf-8')+'\n'+(EDITOR/'editor.js').read_text(encoding='utf-8'))
     html = html.replace('/*DATA*/',dump(payload).replace('<','\\u003c'))
     folder = path.parent/('samples' if samples else 'previews')
     folder.mkdir(exist_ok=True)
@@ -129,6 +150,10 @@ def preview(path, samples=False, compare=None):
     out = version/'index.html'
     out.write_text(html.replace('<title>PPT Architect', '<title>'+version.name+' · PPT Architect').replace('设计工作台</strong>', '设计工作台 · '+version.name+'</strong>'),encoding='utf-8')
     save(version/'deck.json',deck)
+    save(version/'changes.json',diff(previous or payload['before'] or {'slides':[]},deck))
+    save(version/'review.json',critique)
+    for issue in critique['issues']:
+        print(issue['page'],issue['code'],issue['message'])
     if not samples:
         save(path.parent/'project.json',dict(stage='preview',version=version.name,
              hash=fingerprint(deck),html=digest(out.read_bytes())))
@@ -139,6 +164,8 @@ def check(path,stage):
     state = read(path.parent/'project.json')
     deck = snapshot(path)
     folder = path.parent/'previews'/state['version']
+    if stage=='approved' and deck.get('editorialReview')=='strict' and review(deck)['issues']:
+        raise ValueError('内容审阅尚未通过')
     if (state['stage'] != stage or state['hash'] != fingerprint(deck)
             or state['html'] != digest((folder/'index.html').read_bytes())
             or deck != read(folder/'deck.json')):
@@ -154,9 +181,12 @@ if __name__ == '__main__':
     parser.add_argument('--confirmed-version')
     args = parser.parse_args()
     if args.action == 'approve':
-        state,_ = check(args.deck,'preview')
+        state,current = check(args.deck,'preview')
         if args.confirmed_version != state['version']:
             parser.error('仅在用户确认后指定 --confirmed-version vNNN')
+        deck_issues=review(current)['issues']
+        if deck_issues and current.get('editorialReview')=='strict':
+            parser.error(f'尚有 {len(deck_issues)} 项内容问题，先修订并预览')
         state['stage']='approved'
         save(args.deck.parent/'project.json',state)
         save(args.deck.parent/'previews'/state['version']/'confirmation.json',state)
