@@ -9,6 +9,7 @@ import sys
 import math
 import shutil
 import tempfile
+from pathlib import Path
 import subprocess
 import argparse
 
@@ -27,7 +28,7 @@ def render_contact_sheet(pptx_path, out_path="preview_grid.png", cols=3):
 
     with tempfile.TemporaryDirectory() as tmpdir:
         subprocess.run(
-            [soffice, "--headless", "--convert-to", "pdf", "--outdir", tmpdir, pptx_path],
+            [soffice, "-env:UserInstallation=" + Path(tmpdir,"profile").as_uri(), "--headless", "--convert-to", "pdf", "--outdir", tmpdir, pptx_path],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
         )
         base_name = os.path.splitext(os.path.basename(pptx_path))[0]

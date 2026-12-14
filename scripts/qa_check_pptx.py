@@ -100,6 +100,9 @@ def collect_fonts_from_tf(tf, fonts_found):
         for r in p.runs:
             if r.font and r.font.name:
                 fonts_found.add(r.font.name)
+            for east in r._r.findall('.//{http://schemas.openxmlformats.org/drawingml/2006/main}ea'):
+                if east.get('typeface'):
+                    fonts_found.add(east.get('typeface'))
 
 def analyze_pptx(prs, expected_font=None, strict_visual=False):
     slide_w = prs.slide_width
@@ -188,7 +191,7 @@ def analyze_pptx(prs, expected_font=None, strict_visual=False):
                 )
 
     if expected_font:
-        unexpected = sorted(fonts_found - {expected_font})
+        unexpected = sorted(fonts_found - set(expected_font.split(",")))
         if unexpected:
             add_issue(None, f"[全局字体不一致] 期望字体 '{expected_font}'，但检测到其他字体: {unexpected}")
     elif len(fonts_found) > 2:
@@ -209,7 +212,7 @@ def check_pptx(pptx_path, expected_font=None, strict_visual=False):
     report = analyze_pptx(prs, expected_font, strict_visual)
     issues = report["issues"]
     fonts_found = report["fonts"]
-    print(f"=== PPTX QA 门禁检查报告 v14: {pptx_path} (共 {len(prs.slides)} 页) ===")
+    print(f"=== PPTX QA 门禁检查报告 v15: {pptx_path} (共 {len(prs.slides)} 页) ===")
     print(f"检测到的字体集合: {sorted(fonts_found) if fonts_found else ['(继承母版默认)']}")
     if report["warnings"] and not strict_visual:
         print(f"[WARN] 视觉密度建议 ({len(report['warnings'])} 项)：")
@@ -229,7 +232,7 @@ def check_pptx(pptx_path, expected_font=None, strict_visual=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("pptx_path", help="待检查的 .pptx 文件路径")
-    parser.add_argument("--expected-font", default=None, help="期望全篇统一的字体名称")
+    parser.add_argument("--expected-font", default=None, help="逗号分隔的允许字体")
     parser.add_argument("--strict-visual", action="store_true", help="将纯文字页警告视为检查失败")
     args = parser.parse_args()
     sys.exit(check_pptx(args.pptx_path, args.expected_font, args.strict_visual))
