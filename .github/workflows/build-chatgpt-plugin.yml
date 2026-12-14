@@ -36,6 +36,7 @@ jobs:
       - run: python -m unittest discover -s tests
       - run: node --check assets/editor/features.js
       - run: node --check assets/editor/editor.js
+      - run: node --check assets/editor/presentation.js
       - run: python chatgpt/build_plugin.py
       - run: python chatgpt/build_plugin.py --check
       - run: python chatgpt/build_plugin.py --target antigravity

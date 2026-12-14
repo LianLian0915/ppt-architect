@@ -1,0 +1,24 @@
+{
+  "theme":"data-brief",
+  "editorialReview":"strict",
+  "slides":[
+    {"id":"opening","cover":true,"elements":[
+      {"id":"headline","type":"text","role":"title","text":"从数据看服务等待时间","color":"#FFFFFF","x":90,"y":246,"w":1100,"h":96,"size":50},
+      {"id":"topic","type":"text","text":"交互演示   /   合成数据，仅用于测试","color":"#FFFFFF","x":90,"y":367,"w":1090,"h":45}
+    ]},
+    {"id":"compare","transitionEffect":{"effect":"fade","speed":"med"},
+     "animations":[{"target":"bars","effect":"wipe","duration":650},{"target":"highlight","effect":"fade","duration":500}],
+     "claim":"三次观察中排队时间均比计算时间长","evidence":"教学用合成数据，计时单位为毫秒。","notes":"先显示图表，请听众比较两段时间，再揭示样本 B 的等待占比。标题色故意偏离主题，用于演示一致性定位。",
+     "elements":[
+       {"id":"headline","type":"text","role":"title","text":"三个请求的等待时间都超过了计算时间","color":"#007566","x":64,"y":40,"w":1150,"h":70},
+       {"id":"bars","type":"chart","x":65,"y":165,"w":680,"h":420,"focus":0,"unit":"毫秒","insight":"请求 B 的等待时间为计算的三倍","rows":[["请求","排队","计算"],["A",60,20],["B",90,30],["C",80,25]]},
+       {"id":"highlight","type":"rect","x":793,"y":195,"w":410,"h":276,"text":"请求 B\n\n120 毫秒中有 90 毫秒用于排队\n占两段总耗时的 75%","bold":true,"align":"center","line":1.3},
+       {"id":"scope","type":"text","x":64,"y":636,"w":1120,"h":40,"size":18,"text":"来源为三个模拟请求，不能推断线上分布。"}
+     ]},
+    {"id":"next","transitionEffect":{"effect":"push","speed":"fast"},"intent":"plan","transition":"用计时结果确定下一步需要采集的证据","question":"排队时长为何不同？","elements":[
+      {"id":"headline","type":"text","role":"title","x":64,"y":40,"w":1150,"h":70,"text":"下一步如何验证排队原因？"},
+      {"id":"input","type":"rect","role":"node","x":68,"y":235,"w":450,"h":190,"align":"center","text":"记录同一请求入队时的队列长度\n同步记录服务并发量"},
+      {"id":"verify","type":"rect","role":"node","x":758,"y":235,"w":450,"h":190,"align":"center","text":"按并发量分组\n比较不同队列长度下的等待时间"}
+    ],"links":[{"from":"input","to":"verify","label":"按请求 ID 对齐"}]}
+  ]
+}
