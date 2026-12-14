@@ -16,7 +16,9 @@ from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Pt
 
 from narrative import links_for,review
-from project import digest, MASTER, check, formula, themes, save
+from project import digest, MASTER, check, formula, project_themes, save, read
+from consistency import score
+from motion import apply_motion, audit
 from qa_check_pptx import analyze_pptx
 
 
@@ -150,6 +152,7 @@ def draw(slide,e,t,sx,sy):
                 paint(obj,e['fill'])
         label(obj.text_frame,e,t)
     obj.name = e['id']
+    return obj.shape_id
 
 
 def export(path):
@@ -161,15 +164,21 @@ def export(path):
         out = folder/(state['version']+'.pptx')
         apply(path.parent,deck,out)
         report = analyze_pptx(Presentation(str(out)))
+        report['motion']=audit(out,original=path.parent/'source.pptx')
+        report['issues'].extend({'page':None,'message':m} for m in report['motion']['issues'])
         report['sha256']=digest(out.read_bytes())
         save(out.with_suffix('.qa.json'),report)
         print(out)
         if report['issues']:
             raise SystemExit('旧稿存在排版警报，请对照原稿检查')
         return
-    styles = themes()
+    styles = project_themes(deck,path.parent)
+    custom = deck['theme']=='project'
+    folder=path.parent/'template' if custom else MASTER
+    if custom:
+        layouts=read(folder/'layouts.json')
     branded = any(styles[s.get('theme',deck['theme'])]['brand'] for s in deck['slides'])
-    prs = Presentation(str(MASTER/'master.pptx')) if branded else Presentation()
+    prs = Presentation(str(folder/'master.pptx')) if branded else Presentation()
     if branded:
         for slide in list(prs.slides._sldIdLst):
             prs.part.drop_rel(slide.rId)
@@ -181,7 +190,12 @@ def export(path):
         t = styles[s.get('theme',deck['theme'])]
         allowed.update([t['font'],t['latin'],t['math']])
         layout = (0 if s.get('cover') else 1) if branded else 6
-        slide = prs.slides.add_slide(prs.slide_layouts[layout])
+        if custom:
+            info=layouts[s.get('masterLayout',0)]
+            native_layout=prs.slide_masters[info['master']].slide_layouts[info['layout']]
+        else:
+            native_layout=prs.slide_layouts[layout]
+        slide = prs.slides.add_slide(native_layout)
         for placeholder in list(slide.placeholders):
             slide.shapes._spTree.remove(placeholder._element)
         if branded and not t['brand']:
@@ -191,10 +205,11 @@ def export(path):
             paint(slide.background,t['primary'])
         if s.get('background'):
             paint(slide.background,s['background'])
+        shape_ids={}
         for e in s['elements']:
             if e.get('font'):
                 allowed.add(e['font'])
-            draw(slide,e,t,prs.slide_width/1280,prs.slide_height/720)
+            shape_ids[e['id']]=draw(slide,e,t,prs.slide_width/1280,prs.slide_height/720)
         for i,(points,link,box) in enumerate(links_for(s)):
             for j,(a,b) in enumerate(zip(points,points[1:])):
                 edge=slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT,
@@ -208,6 +223,7 @@ def export(path):
                     edge.line._get_or_add_ln().append(tip)
             if box:
                 draw(slide,box,t,prs.slide_width/1280,prs.slide_height/720)
+        apply_motion(slide,s,shape_ids)
         slide.notes_slide.notes_text_frame.text = s.get('notes','')
     target = path.parent/'output'
     target.mkdir(exist_ok=True)
@@ -216,6 +232,9 @@ def export(path):
         prs.save(stream)
     report = analyze_pptx(Presentation(str(file)),','.join(sorted(allowed)))
     report['content']=review(deck)
+    report['design']=score(deck,styles)
+    report['motion']=audit(file,deck=deck)
+    report['issues'].extend({'page':None,'message':m} for m in report['motion']['issues'])
     report['sha256']=digest(file.read_bytes())
     save(file.with_suffix('.qa.json'),report)
     print(file)

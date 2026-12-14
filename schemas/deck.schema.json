@@ -9,6 +9,13 @@
       "properties":{
         "id":{"type":"string","minLength":1},"theme":{"$ref":"#/definitions/theme"},
         "locked":{"type":"boolean"},"notes":{"type":"string"},"cover":{"type":"boolean"},
+        "background":{"type":"string","pattern":"^#[a-fA-F0-9]{6}$"},
+        "masterLayout":{"type":"integer","minimum":0},
+        "transitionEffect":{"type":"object","required":["effect"],"additionalProperties":false,
+          "properties":{"effect":{"enum":["fade","push","wipe"]},"speed":{"enum":["slow","med","fast"]}}},
+        "animations":{"type":"array","items":{"type":"object","required":["target","effect"],
+          "properties":{"target":{"type":"string"},"effect":{"enum":["appear","fade","wipe"]},
+                        "duration":{"type":"integer","minimum":100,"maximum":5000}}}},
         "links":{"type":"array","items":{"type":"object","required":["from","to"],"properties":{
           "from":{"type":"string"},"to":{"type":"string"},"label":{"type":"string"},
           "viaY":{"type":"number","minimum":0,"maximum":720},
@@ -19,7 +26,7 @@
     }}
   },
   "definitions":{
-    "theme":{"enum":["huayan-classic","huayan-modern","research-engineering","consulting"]},
+    "theme":{"enum":["huayan-classic","huayan-modern","research-engineering","consulting","field-review","data-brief","seminar","project"]},
     "element":{
       "type":"object","required":["id","type","x","y","w","h"],
       "properties":{

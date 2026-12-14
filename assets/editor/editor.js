@@ -38,12 +38,14 @@ function pick(accept,callback){
 }
 function snapshot(){return {deck:clone(deck),index}}
 function changed(prev){
+  modifiedSinceReview=true;
   undo.push(prev);if(undo.length>35)undo.shift();
   redo=[];dirty=true;render();autosave();
 }
 function edit(fn){const prev=snapshot();fn();changed(prev)}
 function restore(from,to){
   if(!from.length)return;
+  modifiedSinceReview=true;
   to.push(snapshot());({deck,index}=from.pop());selected=null;dirty=true;render();autosave();
 }
 function graph(parent,e,t){
@@ -92,12 +94,13 @@ function position(n,e){
 function picture(parent,s,t,live=false){
   const wrap=node(parent,'div',undefined,'viewport'),paper=node(wrap,'div',undefined,'paper');
   if(s.cover&&!t.brand)paper.style.backgroundColor=t.primary;
-  if(t.brand)paper.style.backgroundImage='url('+backgrounds[s.cover?0:1]+')';
+  if(t.brand)paper.style.backgroundImage='url('+backgrounds[deck.theme==='project'?(s.masterLayout||0):(s.cover?0:1)]+')';
   paper.style.backgroundColor=s.background||(s.cover&&!t.brand?t.primary:'white');
   const fit=()=>paper.style.transform='scale('+Math.min(wrap.clientWidth/1280,wrap.clientHeight/720)+')';
   wrap.fit=fit;observer.observe(wrap);fit();
   for(const e of s.elements){
     const n=node(paper,'div',undefined,'el'),title=e.role==='title';
+    n.dataset.id=e.id;
     const color=e.color||(title?t.primary:t.text);
     position(n,e);
     Object.assign(n.style,{fontFamily:e.font||t.latin+','+t.font+',serif',fontSize:(e.size||(title?t.title:t.size))+'px',
@@ -192,6 +195,9 @@ function properties(){
   button(p,s.locked?'解锁本页':'锁定本页',()=>edit(()=>{s.locked=!s.locked;selected=null}));
   if(s.locked)return;
   field('风格',s.theme||deck.theme,v=>edit(()=>selectStyle(s,v)),directions);
+  if(deck.theme==='project')field('母版版式',s.masterLayout||0,v=>edit(()=>s.masterLayout=+v),
+    backgrounds.map((_,i)=>[i,'版式 '+(i+1)]));
+  transitionFields(s);
   field('底色',s.background||'#ffffff',v=>edit(()=>s.background=v),'color');
   field('版式','',v=>{if(v)edit(()=>layout(s,v))},
     [['','选择重排'],['two','双栏'],['three','三栏'],['stack','纵向'],['grid','两列网格']]);
@@ -244,7 +250,8 @@ function properties(){
       e[k]=Math.min(max[k],Math.max('xy'.includes(k)?0:1,v));
     }),'number');
   }
-  button(p,'删除元素',()=>edit(()=>{s.elements=s.elements.filter(a=>a!==e);if(s.links)s.links=s.links.filter(l=>![l.from,l.to].includes(e.id));selected=null;multi=[]}));
+  animationFields(p,s,e);
+  button(p,'删除元素',()=>edit(()=>{if(s.animations)s.animations=s.animations.filter(a=>a.target!==e.id);s.elements=s.elements.filter(a=>a!==e);if(s.links)s.links=s.links.filter(l=>![l.from,l.to].includes(e.id));selected=null;multi=[]}));
 }
 function layout(s,v){
   const els=s.elements.filter(e=>!['title','subtitle','footer'].includes(e.role));
@@ -271,7 +278,10 @@ function selectStyle(s,key){
 }
 function gallery(){
   const root=node($('app'),'div',undefined,'gallery');
-  for(const [key,name] of directions.filter(([k])=>k!=='consulting')){
+  const defaults=['huayan-classic','huayan-modern','research-engineering'];
+  const choices=[...new Set([deck.theme,...defaults])].slice(0,3);
+  for(const key of choices){
+    const name=themes[key].name;
     const col=node(root,'div');node(col,'h2',name);
     for(const slide of deck.slides){
       const s=clone(slide);selectStyle(s,key);
@@ -285,7 +295,7 @@ function go(i){
   index=i;selected=null;multi=[];
   if(document.fullscreenElement){
     const old=document.fullscreenElement,box=picture(document.createDocumentFragment(),current(),theme(current()));
-    old.replaceChildren(box.firstChild);old.fit=()=>old.firstChild.style.transform='scale('+Math.min(old.clientWidth/1280,old.clientHeight/720)+')';old.fit();
+    old.replaceChildren(box.firstChild);old.fit=()=>old.firstChild.style.transform='scale('+Math.min(old.clientWidth/1280,old.clientHeight/720)+')';old.fit();playFrame(old,current());
   }else render();
 }
 function render(){
@@ -305,7 +315,7 @@ function render(){
     }});
   }));
   button(tools,'保存偏好',()=>download({theme:s.theme||deck.theme,overrides:Object.fromEntries(deck.slides.map(a=>[a.id,a.theme||deck.theme]))},'preferences.json'));
-  button(tools,'演示',()=>$('stage').firstChild.requestFullscreen());
+  button(tools,'演示',async()=>{const box=$('stage').firstChild;await box.requestFullscreen();go(index)});
   button(tools,'下载修改稿',()=>{download(deck,'deck.json');dirty=false;$('msg').textContent='请交回 JSON 重新预览确认'},false,'primary');
   const main=node(app,'main'),list=node(main,'aside'),center=node(main,'section'),props=node(main,'article');props.id='props';
   deck.slides.forEach((a,i)=>{
@@ -338,16 +348,20 @@ function render(){
   }
   const stage=node(center,'div');stage.id='stage';picture(stage,s,theme(s),true);
   const status=node(center,'div',theme(s).name+'　·　'+(s.locked?'页面已锁定':'编辑后下载 JSON，再生成完整预览确认'));status.id='status';
+  reportPanel(center,nav,s);
   if(s.elements.some(e=>e.type==='formula'))node(center,'p','浏览器支持常用数学结构。请核对正式稿字体与对齐。');
   if(!deck.source)node(center,'h3','演讲备注');if(!deck.source)area(center,s.notes||'',v=>edit(()=>s.notes=v)).disabled=!!s.locked;
-  if(!dirty)for(const issue of payload.critique.issues.filter(a=>a.page===s.id))
+  if(!modifiedSinceReview)for(const issue of payload.critique.issues.filter(a=>a.page===s.id))
     node(center,'p','内容复核 · '+issue.message);
   properties();list.children[index].scrollIntoView({block:'nearest'});
 }
-document.onfullscreenchange=()=>{if(!document.fullscreenElement)render()};
+document.onfullscreenchange=()=>{if(!document.fullscreenElement){pendingSteps=[];render()}};
+document.addEventListener('click',ev=>{
+  if(document.fullscreenElement&&ev.target.tagName!=='VIDEO')advance();
+});
 document.onkeydown=e=>{
   if(samples||['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;
-  if(e.key==='ArrowRight')go(index+1);
+  if(e.key==='ArrowRight'||(e.key===' '&&document.fullscreenElement)){e.preventDefault();advance()}
   if(e.key==='ArrowLeft')go(index-1);
 };
 window.onbeforeprint=()=>{for(const s of deck.slides)picture($('print'),s,theme(s))};

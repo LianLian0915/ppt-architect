@@ -6,6 +6,7 @@ from zipfile import ZipFile
 
 from lxml import etree
 from pptx import Presentation
+from motion import inspect_slide
 from project import digest, save, MASTER, image_uri
 
 DRAW = '{http://schemas.openxmlformats.org/drawingml/2006/main}'
@@ -55,7 +56,9 @@ def import_file(file, folder, pages):
                 skipped.append(shape.name)
                 continue
             els.append(e)
-        slides.append(dict(id=f'P{number}',elements=els,locked=number not in pages,
+        motion=inspect_slide(s)
+        motion['animations']=[a for a in motion['animations'] if a['target'] in {e['id'] for e in els}]
+        slides.append(dict(originalMotion=motion,id=f'P{number}',elements=els,locked=number not in pages,
                            cover=detected!='inherit' and s.slide_layout.name=='封面',
                            omitted=skipped,part=str(s.part.partname)[1:]))
     deck=dict(theme=detected if detected!='inherit' else 'research-engineering',

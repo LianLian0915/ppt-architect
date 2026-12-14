@@ -7,6 +7,8 @@ import math
 from pathlib import Path
 
 from narrative import review,links_for
+from consistency import score
+from motion import validate_motion
 import jsonschema
 from lxml import etree
 
@@ -46,6 +48,13 @@ def themes():
     return {f.parent.name: read(f) for f in sorted((ASSETS/'templates').glob('*/tokens.json'))}
 
 
+def project_themes(deck,base):
+    if deck['theme']=='project':
+        from extract_template import project_style
+        return {'project':project_style(deck,base)}
+    return themes()
+
+
 def formula(xml):
     node = etree.fromstring(xml.encode(), parser=etree.XMLParser(resolve_entities=False, no_network=True))
     ns = 'http://schemas.openxmlformats.org/officeDocument/2006/math'
@@ -54,11 +63,15 @@ def formula(xml):
     return node
 
 
-def validate(deck, base):
+def validate(deck, base, check_template=True):
     jsonschema.Draft7Validator(read(ROOT/'schemas/deck.schema.json')).validate(deck)
     if len({s['id'] for s in deck['slides']}) != len(deck['slides']):
         raise ValueError('重复页面 ID')
+    styles=project_themes(deck,base) if check_template else {'project':None}
     for s in deck['slides']:
+        if s.get('theme',deck['theme']) not in styles:
+            raise ValueError('页面使用了未载入的项目母版')
+        validate_motion(s)
         if len({e['id'] for e in s['elements']}) != len(s['elements']):
             raise ValueError('重复元素 ID')
         list(links_for(s))
@@ -111,8 +124,10 @@ def snapshot(path):
 def fingerprint(deck):
     h = hashlib.sha256(dump([deck,themes()]).encode())
     for f in [MASTER/'master.pptx', MASTER/'bg-1.png', MASTER/'bg-2.png',
-              EDITOR/'index.html', EDITOR/'editor.js', EDITOR/'features.js', Path(__file__).with_name('narrative.py'), Path(__file__).with_name('export_pptx.py'), Path(__file__).with_name('rewrite.py')]:
+              EDITOR/'index.html', EDITOR/'editor.js', EDITOR/'features.js', EDITOR/'presentation.js', Path(__file__).with_name('narrative.py'), Path(__file__).with_name('export_pptx.py'), Path(__file__).with_name('rewrite.py')]:
         h.update(f.read_bytes())
+    for script in ('motion.py','consistency.py','extract_template.py'):
+        h.update(Path(__file__).with_name(script).read_bytes())
     return h.hexdigest()
 
 
@@ -122,6 +137,8 @@ def preview(path, samples=False, compare=None):
         from rewrite import changes
         changes(path.parent,deck)
         compare = path.parent/'original.json'
+    if samples and deck['theme']=='project':
+        raise ValueError('指定历史母版后直接生成完整预览')
     if samples:
         deck['slides'] = deck['slides'][:3]
     from history import diff
@@ -129,19 +146,32 @@ def preview(path, samples=False, compare=None):
     state_path = path.parent/'project.json'
     if not samples and state_path.exists():
         previous = read(path.parent/'previews'/read(state_path)['version']/'deck.json')
-        if not compare:
+        if not compare and previous.get('templateHash')==deck.get('templateHash'):
             compare=path.parent/'previews'/read(state_path)['version']/'deck.json'
         updated = {s['id']:s for s in deck['slides']}
         for old in previous['slides']:
             new = updated.get(old['id'])
-            if old.get('locked') and (new not in [old,dict(old,locked=False)] or
+            if old.get('locked') and (previous.get('templateHash')!=deck.get('templateHash') or new not in [old,dict(old,locked=False)] or
                     old.get('theme',previous['theme'])!=new.get('theme',deck['theme'])):
                 raise ValueError('锁定页必须先单独解锁 '+old['id']+' '+dump([c for c in diff(previous,deck) if c['page']==old['id']]))
     critique = review(deck)
-    payload = dict(deck=deck, critique=critique, themes=themes(), samples=samples,
-                   before=snapshot(compare) if compare else None,
-                   backgrounds=[image_uri((MASTER/f'bg-{i}.png').read_bytes()) for i in [1,2]])
-    html = (EDITOR/'index.html').read_text(encoding='utf-8').replace('/*EDITOR*/',(EDITOR/'features.js').read_text(encoding='utf-8')+'\n'+(EDITOR/'editor.js').read_text(encoding='utf-8'))
+    styles=project_themes(deck,path.parent)
+    design=score(deck,styles)
+    if deck['theme']=='project':
+        folder=path.parent/'template'
+        bgs=[folder/f'layout-{i}.png' for i,_ in enumerate(read(folder/'layouts.json'))]
+        if not all(bg.exists() for bg in bgs):
+            raise ValueError('母版缺少渲染背景，请用 LibreOffice 重新提取后再预览')
+    else:
+        bgs=[MASTER/f'bg-{i}.png' for i in [1,2]]
+    baseline=read(compare) if compare else None
+    if baseline and baseline.get('templateHash')!=deck.get('templateHash'):
+        raise ValueError('对照稿母版不匹配')
+    payload = dict(deck=deck, critique=critique, themes=styles, samples=samples,design=design,
+                   before=(validate(baseline,compare.parent,False) if baseline and deck['theme']=='project' else snapshot(compare) if compare else None),
+                   backgrounds=[image_uri(bg.read_bytes()) for bg in bgs])
+    code='\n'.join((EDITOR/f).read_text(encoding='utf-8') for f in ('presentation.js','features.js','editor.js'))
+    html = (EDITOR/'index.html').read_text(encoding='utf-8').replace('/*EDITOR*/',code)
     html = html.replace('/*DATA*/',dump(payload).replace('<','\\u003c'))
     folder = path.parent/('samples' if samples else 'previews')
     folder.mkdir(exist_ok=True)
@@ -152,6 +182,7 @@ def preview(path, samples=False, compare=None):
     save(version/'deck.json',deck)
     save(version/'changes.json',diff(previous or payload['before'] or {'slides':[]},deck))
     save(version/'review.json',critique)
+    save(version/'design.json',design)
     for issue in critique['issues']:
         print(issue['page'],issue['code'],issue['message'])
     if not samples:
