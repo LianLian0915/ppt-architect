@@ -18,6 +18,8 @@ def review(deck):
         outline.append(dict(page=pid,title=title,claim=page.get('claim',''),
                             evidence=page.get('evidence',''),transition=page.get('transition','')))
         if page.get('cover') or deck.get('source') or page.get('layout') in ['T02','T18']:
+            if not deck.get('source') and '待填写' in title+body:
+                warn('placeholder','请填写模板槽位')
             continue
         if not title.strip():
             warn('title','为本页写出要解释的问题或可验证的判断')
@@ -26,7 +28,7 @@ def review(deck):
         if known and not page.get('transition'):
             warn('transition','说明上一页的哪个结果引出了本页问题')
         known.add(title)
-        if re.search(r'待补|待提供|待填写|待确认|新文字|TODO|TBD|XX%',title+body,re.I):
+        if re.search(r'待补|待填写|待提供|待确认|新文字|TODO|TBD|XX%',title+body,re.I):
             warn('placeholder','仍有占位内容，补充依据、标明待验证事项或删去')
         if re.search('全面赋能|大幅提升|显著优化|高效协同|智能化升级|形成闭环',title+body):
             warn('vague','用具体对象、处理动作、比较基准和可观测结果替换泛化表述')

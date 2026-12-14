@@ -50,7 +50,7 @@ def migrate(paths,target,out):
     shared={}
     for path in paths:
         deck=snapshot(path)
-        if deck.get('source'):
+        if deck.get('source') or deck['theme']=='project':
             raise ValueError('旧稿局改数据不完整，禁止整稿迁移')
         for s in deck['slides']:
             pid=s['id']
