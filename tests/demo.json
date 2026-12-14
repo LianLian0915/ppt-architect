@@ -1,0 +1,17 @@
+{
+ "theme":"huayan-classic",
+ "slides":[
+  {"id":"cover","cover":true,"notes":"先说明本次讨论范围。","elements":[
+   {"id":"heading","type":"text","role":"title","x":70,"y":98,"w":1140,"h":76,"align":"center","color":"#FFFFFF","text":"技术方案评审","variants":{"huayan-modern":{"x":90,"y":110,"size":46,"align":"left"},"research-engineering":{"x":90,"y":246,"size":48,"align":"left"}}},
+   {"id":"topic","type":"text","x":120,"y":182,"w":1040,"h":50,"align":"center","color":"#FFFFFF","text":"示例项目 · 数据与验证方法","variants":{"huayan-modern":{"x":90,"y":196,"align":"left"},"research-engineering":{"x":90,"y":350,"align":"left"}}}]},
+  {"id":"method","notes":"说明为何使用相同测试集。","elements":[
+   {"id":"heading","type":"text","role":"title","x":63,"y":35,"w":1150,"h":55,"text":"如何验证方案改进？"},
+   {"id":"a","type":"rect","x":64,"y":210,"w":470,"h":210,"align":"center","text":"固定测试条件\n使用同一批样本与标注"},
+   {"id":"direction","type":"arrow","x":560,"y":295,"w":145,"h":35},
+   {"id":"b","type":"rect","x":735,"y":210,"w":470,"h":210,"align":"center","text":"对比预测结果\n分别记录漏检与误检"}]},
+  {"id":"results","elements":[
+   {"id":"heading","type":"text","role":"title","x":63,"y":35,"w":1150,"h":55,"text":"不同方案的错误数对比（演示数据）"},
+   {"id":"chart","variants":{"huayan-modern":{"w":740,"h":460},"research-engineering":{"x":532,"w":675}},"type":"chart","dataId":"errors","x":65,"y":150,"w":635,"h":420,"rows":[["方案","漏检","误检"],["方案 A",8,5],["方案 B",5,4]]},
+   {"id":"table","variants":{"huayan-modern":{"x":840,"w":370},"research-engineering":{"x":65,"w":415}},"type":"table","dataId":"errors","x":740,"y":195,"w":460,"h":205,"rows":[["方案","漏检","误检"],["方案 A",8,5],["方案 B",5,4]]},
+   {"id":"source","variants":{"huayan-modern":{"x":840,"w":370},"research-engineering":{"x":65,"w":415}},"type":"text","x":740,"y":426,"w":460,"h":106,"text":"仅供验证编辑与导出功能。\n不可作为实际项目的实验结论。"}]}
+ ]}

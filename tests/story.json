@@ -1,0 +1,5 @@
+{"theme":"huayan-classic","slides":[
+  {"id":"p1","layout":"T01","blocks":[{"text":"设备案例评审"},{"text":"样张 · 请替换为真实材料"}]},
+  {"id":"p2","layout":"T14","title":"案例的实际运行条件","blocks":[{"text":"待提供任务、处理方式和可验证指标"},{"type":"video","text":"视频预留区","align":"center"},{"text":"请核实测试条件后填写结论。"}]},
+  {"id":"p3","layout":"T10","title":"验收记录","blocks":[{"type":"table","rows":[["项目","记录来源"],["作业时间","现场日志"],["运行结果","验收记录"]]}]}
+]}
