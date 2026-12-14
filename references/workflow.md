@@ -4,10 +4,10 @@
 
 ## 输入
 
-以 tests/demo.json 为页面数据例子。也可以仿照 tests/story.json 编写 story.json，运行 python scripts/layouts.py slides/job/story.json 初始化同目录 deck.json，已存在时不会覆盖。输入与输出都采用 UTF-8。不把示例数据带入真实项目。
+优先参考 tests/analysis-story.json 与 [内容审阅](content_review.md)。tests/demo.json 用来测试编辑器，tests/story.json 演示占位场景，不能作为成稿。仿照 tests/analysis-story.json 编写 story.json，运行 python scripts/layouts.py slides/job/story.json 初始化同目录 deck.json，已存在时不会覆盖。输入与输出都采用 UTF-8。不把示例数据带入真实项目。
 
 - deck.json 必填 theme 和 slides。主题值 huayan-classic、huayan-modern、research-engineering、consulting。单页可用 theme 覆盖。slides 中每页含稳定 id、elements，另可有 cover、notes、locked、background。页面 ID 不随排序改变。
-- 元素至少有唯一 id、type 和逻辑像素 x/y/w/h。文字用 text，role 为 title 时跟随主题标题。可设 color、fill、size、font、bold、align、line。rect、ellipse 可带文字，arrow 为水平向右连接线。image 的 src 使用项目内相对 PNG/JPEG 路径或内嵌 data URI，fit 为 contain 或 cover。video 是留空用的可编辑框，嵌入真实视频需另用支持媒体的工具。
+- 元素至少有唯一 id、type 和逻辑像素 x/y/w/h。文字用 text，role 为 title 时跟随主题标题。可设 color、fill、size、font、bold、align、line。rect、ellipse 可带文字，arrow 为水平向右连接线。image 的 src 使用项目内相对 PNG/JPEG 路径或内嵌 data URI，fit 为 contain 或 cover。video 无 src 时为占位框，有 src 时嵌入项目内的 MP4。建议提供宽高比 ratio 与 PNG/JPEG 数据 URI 的 poster，浏览器选取视频时自动提取。
 - table 和 chart 用 rows 二维数组。图表首行是系列名，首列为类别，余项为真实数值，kind 为 bar 或 line。表格和图表可用相同 dataId 关联，编辑器会同步未锁定页的同源数据。导出前核对锁定页及未关联数据。formula 需提供纯数学命名空间的 omml 和预览用 text。复杂数学排版在正式稿中复核。
 - 用户反馈及授权范围写入 decisions.md，单页意见不升级为长期偏好。样张或编辑器下载的偏好文件含 theme 与按页 ID 的 overrides。浏览器中使用「导入偏好」，或在制作前应用于对应未锁定页。只有用户明确要求时才持久化到用户偏好目录。
 
@@ -25,4 +25,17 @@ python scripts/export_pptx.py slides/job/deck.json
 python scripts/render_preview.py slides/job/output/v001.pptx --out slides/job/output/check.png
 ```
 
-正式文件和 QA 报告保存在 output/。原生 PDF 需要在确认后通过 LibreOffice 或 PowerPoint 另存。导出后审阅真实渲染，报告未验证项并保留项目快照。无持久会话时交付项目目录压缩包，至少含最新自包含页面数据、确认记录、设计决定、预览与修改记录；局改还需 source.pptx 和 original.json。跨设备恢复后重新核对版本、字体和预览。
+正式文件和 QA 报告保存在 output/。如需 PDF 和逐页差异，见下方交付复核。导出后审阅真实渲染，报告未验证项并保留项目快照。无持久会话时交付项目目录压缩包，至少含最新自包含页面数据、确认记录、设计决定、预览与修改记录；局改还需 source.pptx 和 original.json。跨设备恢复后重新核对版本、字体和预览。
+
+## 编辑和恢复
+
+- 浏览器点「打开草稿」读取工作台下载的自包含 JSON。支持 File System Access 的浏览器可用「同步到本地」，确认文件位置后自动写入修改稿。请使用独立草稿文件，避免覆盖已确认快照。受限环境使用下载回传，不假设 ChatGPT 能看到本地文件。
+- Shift 多选元素，按首个对象对齐，选择两个对象可添加连线。点击节点修改标签、方向和折返高度。移动节点后连线根据边界重算。在图形密集页面检查交叉与标签遮挡。
+- 图片四边按百分比裁剪，完整模式保留选中范围，覆盖模式再按容器比例居中裁剪。视频会嵌入 HTML 与 PPTX，注意附件大小。PDF 中仅检查静态画面。
+- 公式可逐个编辑符号，或修改纯数学命名空间的 OMML，浏览器转 MathML 呈现分数、上下标、根式、矩阵和括号。复杂节点提示降级，仍需核对 Office 渲染。
+- python scripts/history.py slides/job 列出各版变更字段、锁页及授权。追加 --restore v001 新建 restored-v001.json 和待确认预览，不覆盖原稿，保留当前锁定页。解锁需要单独生成一次预览。
+- python scripts/templates.py source.pptx --out signals.json 检查主题色、实际颜色、字体、版式、媒体指纹和候选主题。建议值需结合品牌要求核实。python scripts/templates.py a/deck.json b/deck.json --theme huayan-modern --out merged/deck.json 迁移或合并完整项目，应用元素 variants，拒绝锁页换肤、页 ID 重复和同源数据冲突。旧稿局改 JSON 无法代表完整项目，禁止以它重建全稿。
+
+## 交付复核
+
+仅在批准且导出 QA 通过后运行 python scripts/delivery.py slides/job/deck.json。需要 LibreOffice、Poppler（pdftoppm、pdffonts）、可选 fontconfig，以及 Playwright 与 Chrome 或 Chromium。没有浏览器时追加 --pdf-only 跳过网页截图对比。脚本核对 PPTX 摘要与 PDF 页数，输出同名 PDF、逐页 PNG、左右对比图、像素差异、字体匹配和视频哈希。像素差异只用于定位，不能证明正确。公式、字体和视频播放以目标端复核为准。

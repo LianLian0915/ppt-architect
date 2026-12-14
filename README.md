@@ -1,11 +1,15 @@
-# PPT Architect 0.15.0
+# PPT Architect 0.16.0
 
-当前设计工作流为 v15。已知限制和后续计划见 [TODOList](TODOList.md)。
+[下载 0.16.0 双平台安装包](https://github.com/LianLian0915/ppt-architect/releases/tag/v0.16.0)。已知限制和后续计划见 [TODOList](TODOList.md)。
 制作或修改技术汇报时，先确认大纲，再比较设计样张，完整预览经用户确认后才生成正式文稿。支持华沿经典、华沿现代、科研工程及咨询主题。已有模板或局部修改可跳过选型。
 
 - [工作流程与数据格式](references/workflow.md) · [设计原则](DESIGN.md) · [18 种布局](references/route_new_deck.md) · [旧稿修改边界](references/route_rewrite.md)
 - [华沿代表页](assets/templates/huayan-classic/style-board.png) · [页面示例](tests/demo.json) · [版式输入示例](tests/story.json)
 - 包内包含品牌母版及样例。发布前确认素材使用范围。原始交付 ZIP 无需随包分发。
+
+## 内容质量
+
+新稿先读 [内容审阅](references/content_review.md)。[分析型示例](tests/analysis-story.json) 展示基于资料的有向架构和重点图表。使用 scripts/layouts.py 生成新稿默认严格检查，旧稿和兼容样例保留建议模式。完整预览目录内 review.json 记录逐页问题，changes.json 记录改动。编辑器、模板迁移、版本恢复和 PDF 验收见 [工作手册](references/workflow.md)。
 
 ## 本地试用
 
@@ -19,7 +23,7 @@ python3 scripts/project.py samples slides/demo/deck.json
 python3 scripts/project.py preview slides/demo/deck.json
 ```
 
-在浏览器打开输出路径，修改后下载 JSON，再按工作流程生成新预览。离线工作台用于新建稿和项目数据，已有 PPTX 的自动局改仅支持部分文字，复杂对象需借助原生工具。测试运行 python3 tests/test_workflow.py；可选 python3 tests/browser.py slides/demo 需 Playwright 和 Chrome，在独立测试目录运行。
+在浏览器打开输出路径，修改后下载 JSON，再按工作流程生成新预览。离线工作台用于新建稿和项目数据，已有 PPTX 的自动局改仅支持部分文字，复杂对象需借助原生工具。测试运行 python3 -m unittest discover -s tests；可选 python3 tests/browser.py slides/demo 需 Playwright 和 Chrome，在独立测试目录运行。
 
 ## 安装到 Antigravity 或 Codex
 
