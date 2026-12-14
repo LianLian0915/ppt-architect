@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PPT Architect — ChatGPT 桌面版本地 MCP 插件入口 (FastMCP Server v14)
+PPT Architect — ChatGPT 桌面版本地 MCP 插件入口 (FastMCP Server v15)
 在不修改核心 scripts/*.py 接口的前提下，将解构、QA 门禁与视觉预览封装为标准 MCP Tools 与 Resources。
 """
 import os
@@ -86,7 +86,7 @@ def get_rewrite_rules() -> str:
 
 @mcp.resource("ppt://rules/new-deck")
 def get_new_deck_rules() -> str:
-    """获取新方案数据池编译、故事线脊柱 MECE 校验与视觉图式映射规范。"""
+    """获取新稿策划、样张选择与版式规则。"""
     path = os.path.join(REFS_DIR, "route_new_deck.md")
     with open(path, "r", encoding="utf-8") as f:
         return f.read()
@@ -94,9 +94,16 @@ def get_new_deck_rules() -> str:
 
 @mcp.resource("ppt://rules/visual-charts")
 def get_visual_chart_rules() -> str:
-    """获取主动生图配额、主题色板字典与 PPTX 卡片容器/箭头连接器高保真导出规范。"""
+    """获取工程图表、可编辑对象和渲染复核规范。"""
     path = os.path.join(REFS_DIR, "visual_and_charts.md")
     with open(path, "r", encoding="utf-8") as f:
+        return f.read()
+
+
+@mcp.resource("ppt://rules/workflow")
+def get_workflow() -> str:
+    """获取 v15 分轮确认、项目保存与预览操作说明。"""
+    with open(os.path.join(REFS_DIR, "workflow.md"), encoding="utf-8") as f:
         return f.read()
 
 
