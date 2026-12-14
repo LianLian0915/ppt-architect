@@ -1,4 +1,4 @@
-# ChatGPT 接入 v0.16.0
+# ChatGPT 接入 v0.17.0
 
 与本地安装共用模板、脚本和确认流程。
 
@@ -28,7 +28,7 @@
 
 ## 方式一 自定义指令
 
-使用 GPT_INSTRUCTIONS.md 和 v0.16.0 完整资源包。仅粘贴指令无法得到母版和脚本。若环境支持文件解包和 Python，读取包内 skills/ppt-architect/ 并按 references/workflow.md 操作。交互预览下载到浏览器打开，编辑后回传 JSON。没有执行能力时仅提供实际可实现的成果。
+使用 GPT_INSTRUCTIONS.md 和 v0.17.0 完整资源包。仅粘贴指令无法得到母版和脚本。若环境支持文件解包和 Python，读取包内 skills/ppt-architect/ 并按 references/workflow.md 操作。交互预览下载到浏览器打开，编辑后回传 JSON。没有执行能力时仅提供实际可实现的成果。
 
 ## 方式二：挂载本地 MCP 插件（直接读写本机目录与调用本机字体）
 

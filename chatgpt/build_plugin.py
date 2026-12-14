@@ -13,6 +13,18 @@ CONFIG = REPO / 'chatgpt' / 'plugin'
 PREFIX = 'skills/ppt-architect/'
 MANIFEST_SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json'
 RESOURCES = (
+    'scripts/consistency.py',
+    'scripts/extract_template.py',
+    'scripts/motion.py',
+    'scripts/preferences.py',
+    'assets/editor/presentation.js',
+    'references/advanced.md',
+    'assets/templates/field-review/DESIGN.md',
+    'assets/templates/field-review/tokens.json',
+    'assets/templates/data-brief/DESIGN.md',
+    'assets/templates/data-brief/tokens.json',
+    'assets/templates/seminar/DESIGN.md',
+    'assets/templates/seminar/tokens.json',
     'scripts/delivery.py',
     'scripts/history.py',
     'scripts/narrative.py',
@@ -20,6 +32,7 @@ RESOURCES = (
     'assets/editor/features.js',
     'references/content_review.md',
     'tests/analysis-story.json',
+    'tests/presentation.json',
     'DESIGN.md',
     'TODOList.md',
     'requirements.txt',

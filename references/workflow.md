@@ -39,3 +39,7 @@ python scripts/render_preview.py slides/job/output/v001.pptx --out slides/job/ou
 ## 交付复核
 
 仅在批准且导出 QA 通过后运行 python scripts/delivery.py slides/job/deck.json。需要 LibreOffice、Poppler（pdftoppm、pdffonts）、可选 fontconfig，以及 Playwright 与 Chrome 或 Chromium。没有浏览器时追加 --pdf-only 跳过网页截图对比。脚本核对 PPTX 摘要与 PDF 页数，输出同名 PDF、逐页 PNG、左右对比图、像素差异、字体匹配和视频哈希。像素差异只用于定位，不能证明正确。公式、字体和视频播放以目标端复核为准。
+
+## 按需扩展
+
+[进阶操作](advanced.md) 包含历史模板的创建与复用、动效预览及保留检查、七种内置风格、长期偏好确认和逐项设计评分。

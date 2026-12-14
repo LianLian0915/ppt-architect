@@ -1,11 +1,15 @@
-# PPT Architect 0.16.0
+# PPT Architect 0.17.0
 
-[下载 0.16.0 双平台安装包](https://github.com/LianLian0915/ppt-architect/releases/tag/v0.16.0)。已知限制和后续计划见 [TODOList](TODOList.md)。
-制作或修改技术汇报时，先确认大纲，再比较设计样张，完整预览经用户确认后才生成正式文稿。支持华沿经典、华沿现代、科研工程及咨询主题。已有模板或局部修改可跳过选型。
+[下载 0.17.0 双平台安装包](https://github.com/LianLian0915/ppt-architect/releases/tag/v0.17.0)。已知限制和后续计划见 [TODOList](TODOList.md)。
+制作或修改技术汇报时，先确认大纲，再比较设计样张，完整预览经用户确认后才生成正式文稿。支持华沿经典、华沿现代、科研工程、咨询、现场复盘、数据简报与人文讲堂。已有模板或局部修改可跳过选型。
 
 - [工作流程与数据格式](references/workflow.md) · [设计原则](DESIGN.md) · [18 种布局](references/route_new_deck.md) · [旧稿修改边界](references/route_rewrite.md)
 - [华沿代表页](assets/templates/huayan-classic/style-board.png) · [页面示例](tests/demo.json) · [版式输入示例](tests/story.json)
 - 包内包含品牌母版及样例。发布前确认素材使用范围。原始交付 ZIP 无需随包分发。
+
+## P2 进阶功能
+
+[进阶操作](references/advanced.md) 说明原生动效与时间线核对、历史母版提取、长期偏好确认和撤销、设计一致性评分。用 [演示示例](tests/presentation.json) 生成预览，第 2 页包含按步播放以及一处刻意设置的标题色偏差。
 
 ## 内容质量
 

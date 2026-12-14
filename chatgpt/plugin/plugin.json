@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "ppt-architect",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "技术与咨询汇报的多轮策划、三套样张、离线编辑、预览确认与可编辑 PPTX 交付。",
   "author": {
     "name": "LianLian0915"
