@@ -1,8 +1,6 @@
-# ChatGPT 桌面版 / Custom GPT 接入指南（旁路隔离版）
+# ChatGPT 接入 v15
 
-本目录（`chatgpt/`）为 **ChatGPT 桌面版（macOS / Windows）与网页端** 的独立旁路适配包，与 `SKILL.md`、`install.sh` 等 **Google Antigravity (agy) / OpenAI Codex CLI** 核心文件完全隔离，不会对 `agy` 或 `Codex` 产生任何修改或上下文干扰。
-
----
+与本地安装共用模板、脚本和确认流程。
 
 如需在对话中交互式审阅 PPTX，请参阅[共用审阅台的 ChatGPT 接入步骤](../review/README.md#chatgpt)。
 
@@ -28,19 +26,9 @@
 
 ---
 
-## 方式一：配置 Custom GPT（零本地环境，云端多端同步）
+## 方式一 自定义指令
 
-1. 打开 ChatGPT 桌面版或网页端，进入 **Explore GPTs → Create（创建自定义 GPT）**。
-2. **粘贴系统指令**：打开本目录下的 `GPT_INSTRUCTIONS.md`，将全文复制粘贴到 **Instructions** 文本框中（已精简控制在 8,000 字符安全上限内，合并了核心铁律、5 套主题色板与五步流水线）。
-3. **开启能力与上传知识库文件**：
-   - 在 **Capabilities** 中勾选 **Code Interpreter & Data Analysis（代码解释器与数据分析）**（必须开启，否则无法运行校验脚本与生成 `.pptx`）。
-   - 点击 **Upload files** 上传以下 3 个文件至 Knowledge：
-     - `../assets/template.html`
-     - `../scripts/inspect_pptx.py`
-     - `../scripts/qa_check_pptx.py`
-4. 保存后即可直接拖入旧 `.pptx` 或需求文档使用。
-
----
+使用 GPT_INSTRUCTIONS.md 和 v15 完整资源包。仅粘贴指令无法得到母版和脚本。若环境支持文件解包和 Python，读取包内 skills/ppt-architect/ 并按 references/workflow.md 操作。交互预览下载到浏览器打开，编辑后回传 JSON。没有执行能力时仅提供实际可实现的成果。
 
 ## 方式二：挂载本地 MCP 插件（直接读写本机目录与调用本机字体）
 

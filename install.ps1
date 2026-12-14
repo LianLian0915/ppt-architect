@@ -18,10 +18,19 @@ function Install-SkillTo($DestDir) {
     New-Item -ItemType Directory -Force -Path $ScriptsDest | Out-Null
     Copy-Item -Force (Join-Path $ScriptDir "SKILL.md") (Join-Path $DestDir "SKILL.md")
     Copy-Item -Force (Join-Path $ScriptDir "README.md") (Join-Path $DestDir "README.md")
-    Copy-Item -Force (Join-Path $ScriptDir "references\*.md") $RefsDest
-    Copy-Item -Force (Join-Path $ScriptDir "assets\template.html") (Join-Path $AssetsDest "template.html")
+    foreach ($File in @("TODOList.md", "DESIGN.md", "requirements.txt")) {
+        Copy-Item -Force (Join-Path $ScriptDir $File) $DestDir
+    }
+    foreach ($Folder in @("references", "assets", "schemas", "preferences")) {
+        $Dest = Join-Path $DestDir $Folder
+        New-Item -ItemType Directory -Force -Path $Dest | Out-Null
+        Copy-Item -Recurse -Force (Join-Path $ScriptDir "$Folder\*") $Dest
+    }
+    $Examples = Join-Path $DestDir "tests"
+    New-Item -ItemType Directory -Force -Path $Examples | Out-Null
+    Copy-Item -Force (Join-Path $ScriptDir "tests\*.json") $Examples
     Copy-Item -Force (Join-Path $ScriptDir "scripts\*.py") $ScriptsDest
-    Write-Host "[OK] 已安装 $SkillName (v14) 到: $DestDir" -ForegroundColor Green
+    Write-Host "[OK] 已安装 $SkillName (0.15.0) 到: $DestDir" -ForegroundColor Green
 }
 
 switch ($Target) {

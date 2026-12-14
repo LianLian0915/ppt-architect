@@ -1,10 +1,19 @@
-name: Build ChatGPT plugin
+name: Build PPT Architect packages
 
 on:
   workflow_dispatch:
   pull_request:
     paths:
       - 'SKILL.md'
+      - 'DESIGN.md'
+      - 'TODOList.md'
+      - 'install.sh'
+      - 'install.ps1'
+      - 'README.md'
+      - 'requirements.txt'
+      - 'schemas/**'
+      - 'preferences/**'
+      - 'tests/**'
       - 'CHATGPT_INSTRUCTIONS.md'
       - 'assets/**'
       - 'references/**'
@@ -23,10 +32,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python tests/test_workflow.py
+      - run: node --check assets/editor/editor.js
       - run: python chatgpt/build_plugin.py
       - run: python chatgpt/build_plugin.py --check
+      - run: python chatgpt/build_plugin.py --target antigravity
+      - run: python chatgpt/build_plugin.py --target antigravity --check
       - uses: actions/upload-artifact@v4
         with:
-          name: ppt-architect-chatgpt
-          path: dist/ppt-architect-chatgpt.zip
+          name: ppt-architect-packages
+          path: dist/ppt-architect-*.zip
           if-no-files-found: error

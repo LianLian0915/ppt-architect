@@ -12,17 +12,52 @@ REPO = Path(__file__).resolve().parents[1]
 CONFIG = REPO / 'chatgpt' / 'plugin'
 PREFIX = 'skills/ppt-architect/'
 MANIFEST_SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json'
-SUPPORTING_FILES = {
-    'assets/template.html': 'assets/template.html',
-    'references/route_new_deck.md': 'references/route_new_deck.md',
-    'references/route_rewrite.md': 'references/route_rewrite.md',
-    'references/visual_and_charts.md': 'references/visual_and_charts.md',
+RESOURCES = (
+    'DESIGN.md',
+    'TODOList.md',
+    'requirements.txt',
+    'tests/demo.json',
+    'tests/story.json',
+    'scripts/export_pptx.py',
+    'scripts/inspect_pptx.py',
+    'scripts/layouts.py',
+    'scripts/project.py',
+    'scripts/qa_check_pptx.py',
+    'scripts/render_preview.py',
+    'scripts/rewrite.py',
+    'references/workflow.md',
+    'references/huayan-content.md',
+    'references/huayan-style.md',
+    'references/huayan-video-case.md',
+    'references/huayan-welding.md',
+    'references/route_new_deck.md',
+    'references/route_rewrite.md',
+    'references/visual_and_charts.md',
+    'preferences/default.json',
+    'schemas/deck.schema.json',
+    'assets/editor/editor.js',
+    'assets/editor/index.html',
+    'assets/template.html',
+    'assets/templates/consulting/DESIGN.md',
+    'assets/templates/consulting/tokens.json',
+    'assets/templates/huayan-classic/DESIGN.md',
+    'assets/templates/huayan-classic/bg-1.png',
+    'assets/templates/huayan-classic/bg-2.png',
+    'assets/templates/huayan-classic/master.pptx',
+    'assets/templates/huayan-classic/style-board.png',
+    'assets/templates/huayan-classic/tokens.json',
+    'assets/templates/huayan-classic/video-case-blank.png',
+    'assets/templates/huayan-classic/video-case.png',
+    'assets/templates/huayan-modern/DESIGN.md',
+    'assets/templates/huayan-modern/tokens.json',
+    'assets/templates/research-engineering/DESIGN.md',
+    'assets/templates/research-engineering/tokens.json',
+)
+SUPPORTING_FILES = {name: name for name in RESOURCES}
+SUPPORTING_FILES.update({
     'references/chatgpt-gpt-instructions.md': 'chatgpt/GPT_INSTRUCTIONS.md',
     'references/chatgpt-custom-instructions.md': 'CHATGPT_INSTRUCTIONS.md',
-    'scripts/inspect_pptx.py': 'scripts/inspect_pptx.py',
-    'scripts/qa_check_pptx.py': 'scripts/qa_check_pptx.py',
-    'scripts/render_preview.py': 'scripts/render_preview.py',
-}
+})
 
 
 def require(condition, message):
@@ -34,8 +69,10 @@ def source_bytes(relative):
     path = REPO / relative
     require(path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(REPO),
             f'Missing or unsafe source file: {relative}')
+    if path.suffix in {'.png', '.pptx'}:
+        return path.read_bytes()
     content = path.read_bytes().decode('utf-8')
-    # The allowlisted sources are text. Normalize line endings for reproducible archives.
+    # Normalize line endings for reproducible archives.
     return content.replace('\r\n', '\n').encode('utf-8')
 
 
@@ -90,11 +127,17 @@ def validate(archive, expected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, default=REPO / 'dist' / 'ppt-architect-chatgpt.zip')
+    parser.add_argument('--target', choices=['chatgpt','antigravity'], default='chatgpt')
+    parser.add_argument('--output', type=Path)
     parser.add_argument('--check', action='store_true', help='Validate an existing ZIP against current sources')
     args = parser.parse_args()
+    if args.output is None:
+        args.output = REPO / 'dist' / f'ppt-architect-{args.target}.zip'
     entries = {'plugin.json': source_bytes('chatgpt/plugin/plugin.json'), PREFIX + 'SKILL.md': skill_bytes()}
     entries.update({PREFIX + name: source_bytes(path) for name, path in SUPPORTING_FILES.items()})
+    if args.target == 'antigravity':
+        entries = {'ppt-architect/' + name: source_bytes(name)
+                   for name in (*RESOURCES,'SKILL.md','README.md','install.sh','install.ps1')}
     if not args.check:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with ZipFile(args.output, 'w') as z:
@@ -103,7 +146,13 @@ def main():
                 info.compress_type = ZIP_DEFLATED
                 info.external_attr = 0o100644 << 16
                 z.writestr(info, data)
-    validate(args.output, entries)
+    if args.target == 'chatgpt':
+        validate(args.output, entries)
+    else:
+        with ZipFile(args.output) as z:
+            require(sorted(z.namelist()) == sorted(entries) and z.testzip() is None, 'Invalid skill package')
+            for name, data in entries.items():
+                require(z.read(name) == data, 'Invalid file ' + name)
     print(f'Validated {args.output} ({len(entries)} files)')
     print('SHA256:', hashlib.sha256(args.output.read_bytes()).hexdigest())
 

@@ -28,11 +28,17 @@ install_to() {
   mkdir -p "$target_dir/references" "$target_dir/assets" "$target_dir/scripts"
   cp "$SCRIPT_DIR/SKILL.md" "$target_dir/SKILL.md"
   cp "$SCRIPT_DIR/README.md" "$target_dir/README.md"
-  cp "$SCRIPT_DIR/references/"*.md "$target_dir/references/"
-  cp "$SCRIPT_DIR/assets/template.html" "$target_dir/assets/template.html"
+  cp "$SCRIPT_DIR/TODOList.md" "$SCRIPT_DIR/DESIGN.md" "$SCRIPT_DIR/requirements.txt" "$target_dir/"
+  local folder
+  for folder in references assets schemas preferences; do
+    mkdir -p "$target_dir/$folder"
+    cp -R "$SCRIPT_DIR/$folder/." "$target_dir/$folder/"
+  done
+  mkdir -p "$target_dir/tests"
+  cp "$SCRIPT_DIR/tests/"*.json "$target_dir/tests/"
   cp "$SCRIPT_DIR/scripts/"*.py "$target_dir/scripts/"
   chmod +x "$target_dir/scripts/"*.py
-  echo "[OK] 已安装 $SKILL_NAME (v14) 到: $target_dir"
+  echo "[OK] 已安装 $SKILL_NAME (0.15.0) 到: $target_dir"
 }
 
 MODE="${1:---all}"

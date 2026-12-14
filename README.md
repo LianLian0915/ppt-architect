@@ -1,30 +1,29 @@
-# PPT Architect
+# PPT Architect 0.15.0
 
-PPT Architect 是一套面向技术汇报、科研报告和方案评审的演示文稿工作流。它根据文档、数据或已有 PPTX 组织逐页内容，使用 HTML 母版预览版式，并可按需导出可编辑的 PowerPoint 文件。
+当前设计工作流为 v15。已知限制和后续计划见 [TODOList](TODOList.md)。
+制作或修改技术汇报时，先确认大纲，再比较设计样张，完整预览经用户确认后才生成正式文稿。支持华沿经典、华沿现代、科研工程及咨询主题。已有模板或局部修改可跳过选型。
 
-## 功能
+- [工作流程与数据格式](references/workflow.md) · [设计原则](DESIGN.md) · [18 种布局](references/route_new_deck.md) · [旧稿修改边界](references/route_rewrite.md)
+- [华沿代表页](assets/templates/huayan-classic/style-board.png) · [页面示例](tests/demo.json) · [版式输入示例](tests/story.json)
+- 包内包含品牌母版及样例。发布前确认素材使用范围。原始交付 ZIP 无需随包分发。
 
-| 功能 | 说明 |
-| --- | --- |
-| 新建演示 | 先整理关键数据、结论和证据，再选择适合每页的图表或版式。 |
-| 改写旧稿 | 读取源 PPTX 的母版、主题色和字体，按需沿用现有设计体系。 |
-| HTML 排版 | 提供 16:9 母版、五套主题（默认科技战略蓝），以及指标卡、树状关系图、流程图、战略路线图和决策页。 |
-| PPTX 检查 | 检查元素重叠、画布越界、表格溢出和字体一致性，并提示缺少图表或配图的内容页。 |
-| 共用审阅台 | ChatGPT 和 Antigravity 共用同一面板，可按页预览结构和定位问题，也可选取网页作为排版参考。 |
+## 本地试用
 
-## 安装和接入
-
-### Antigravity 和 Codex CLI
-
-从仓库根目录运行对应的安装脚本。默认安装到两端的用户技能目录。
-
-**macOS / Linux**
+Python 3.10+，建议在虚拟环境中安装依赖。以下只生成交互预览。
 
 ```bash
-bash install.sh
+python3 -m pip install -r requirements.txt
+mkdir -p slides/demo
+cp tests/demo.json slides/demo/deck.json
+python3 scripts/project.py samples slides/demo/deck.json
+python3 scripts/project.py preview slides/demo/deck.json
 ```
 
-用 `--agy` 或 `--codex` 仅安装到指定平台，用 `--project` 安装到当前项目。可通过 `AGY_SKILLS_DIR` 和 `CODEX_HOME` 指定安装位置。
+在浏览器打开输出路径，修改后下载 JSON，再按工作流程生成新预览。离线工作台用于新建稿和项目数据，已有 PPTX 的自动局改仅支持部分文字，复杂对象需借助原生工具。测试运行 python3 tests/test_workflow.py；可选 python3 tests/browser.py slides/demo 需 Playwright 和 Chrome，在独立测试目录运行。
+
+## 安装到 Antigravity 或 Codex
+
+使用 bash install.sh --agy 或 bash install.sh --codex，--project 安装到当前项目，默认同时安装到两个用户目录。可用 AGY_SKILLS_DIR 和 CODEX_HOME 覆盖路径。
 
 **Windows PowerShell**
 
@@ -51,23 +50,17 @@ python3 chatgpt/build_plugin.py --check
 
 面板中的「网页模板与排版参考」支持按场景选择内置版式，或粘贴具体模板网页。生成的排版说明可以发到当前对话，也可以复制后手动使用。
 
-## 使用示例
+## 验收
 
-- **科研汇报**：使用 `ppt-architect`，根据 `paper_notes.md` 和 `eval_results.csv` 制作组会汇报。先列出实验对照与关键结论，再用图表展示结果，输出 HTML 预览和可编辑 PPTX。
-- **改写旧稿**：使用 `ppt-architect`，基于 `old_deck.pptx` 和 `new_requirements.md` 更新技术评审材料。沿用原稿的字体和色板，重新组织内容，并检查版式是否重叠或越界。
+导出器报告几何冲突、越界和显式字体问题。缩略图检查需 LibreOffice、pdftoppm 和 Pillow。几何脚本无法验证所有公式、动画和媒体播放。交付前对照正式渲染逐页复核。
 
-打开 [HTML 演示母版](assets/template.html) 后，可用左右方向键翻页、`N` 查看演讲备注、`T` 切换主题。需要 PDF 时，可在浏览器打印对话框中选择「另存为 PDF」，启用背景图形并将边距设为无。
-
-## 命令行工具
-
-安装 PPTX 解析依赖后，可以独立运行以下工具。
+## 生成分发包
 
 ```bash
-python3 -m pip install python-pptx
-
-python3 scripts/inspect_pptx.py slides/source.pptx --json-out slides/inspect_report.json
-python3 scripts/qa_check_pptx.py slides/deck.pptx --expected-font "微软雅黑"
-python3 scripts/render_preview.py slides/deck.pptx --out slides/preview_grid.png
+python3 chatgpt/build_plugin.py
+python3 chatgpt/build_plugin.py --check
+python3 chatgpt/build_plugin.py --target antigravity
+python3 chatgpt/build_plugin.py --target antigravity --check
 ```
 
-视觉密度检查默认输出建议。加上 `--strict-visual` 后，这类提示也会让检查返回失败。缩略图预览另需 LibreOffice、`pdftoppm` 和 Pillow。
+两个包均写入 dist/。Antigravity 可解压到技能根目录，保留 ppt-architect/SKILL.md 的层级。分发包不包含独立审阅服务器和开发测试脚本。
