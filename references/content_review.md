@@ -15,6 +15,6 @@
 
 ## 脚本执行
 
-新建或整稿重构使用 editorialReview 为 strict。tests/analysis-story.json 给出完整输入。scripts/layouts.py 仅负责初始几何，T08 按蛇形顺序连接步骤并读取各块 output，T11 必须按资料明确传入 links。未指定实际方向时不自动猜测。页面节点用稳定 id，links 每项提供 from、to、label，可用 viaY 指定折返路径，用 x、y、w 调整标签。单一系列重点类别用 highlights 数组，系列比较用 focus，均从 0 开始。强调色用 highlight，单位用 unit，结论用 insight，数据来源写在页面 evidence 或图表 source。需同等呈现时显式设置 balanced 为 true。
+新建或整稿重构使用 editorialReview 为 strict。先按 [论证流程](planning.md) 复核。tests/planning-story.json 给出完整输入。scripts/layouts.py 仅负责初始几何，T08 按蛇形顺序连接步骤并读取各块 output，T11 必须按资料明确传入 links。未指定实际方向时不自动猜测。页面节点用稳定 id，links 每项提供 from、to、label，可用 viaY 指定折返路径，用 x、y、w 调整标签。单一系列重点类别用 highlights 数组，系列比较用 focus，均从 0 开始。强调色用 highlight，单位用 unit，结论用 insight，数据来源写在页面 evidence 或图表 source。需同等呈现时显式设置 balanced 为 true。
 
 preview 产生 review.json 和 changes.json。修复 review.json 的 issues 后再请求确认。严格模式会阻止仍有问题的版本获批。检查器只能定位风险，不能核实来源真假和推断是否成立。旧版数据以建议模式兼容，局改不改写未授权页。无执行环境时人工执行同样的检查，并在预览中说明未核实内容。

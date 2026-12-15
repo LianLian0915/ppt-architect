@@ -4,12 +4,14 @@
 
 ## 输入
 
-优先参考 tests/analysis-story.json 与 [内容审阅](content_review.md)。tests/demo.json 用来测试编辑器，tests/story.json 演示占位场景，不能作为成稿。仿照 tests/analysis-story.json 编写 story.json，运行 python scripts/layouts.py slides/job/story.json 初始化同目录 deck.json，已存在时不会覆盖。输入与输出都采用 UTF-8。不把示例数据带入真实项目。
+新稿与重构先按 [主动策划](planning.md) 收敛内容主线和论证图，再执行 audit 和语义复核。使用 tests/planning-story.json 与 [内容审阅](content_review.md)。tests/demo.json 用来测试编辑器，tests/story.json 演示占位场景，不能作为成稿。仿照 tests/planning-story.json 编写 story.json，运行 python scripts/layouts.py slides/job/story.json 初始化同目录 deck.json，已存在时不会覆盖。输入与输出都采用 UTF-8。不把示例数据带入真实项目。
 
 - deck.json 必填 theme 和 slides。主题值 huayan-classic、huayan-modern、research-engineering、consulting。单页可用 theme 覆盖。slides 中每页含稳定 id、elements，另可有 cover、notes、locked、background。页面 ID 不随排序改变。
 - 元素至少有唯一 id、type 和逻辑像素 x/y/w/h。文字用 text，role 为 title 时跟随主题标题。可设 color、fill、size、font、bold、align、line。rect、ellipse 可带文字，arrow 为水平向右连接线。image 的 src 使用项目内相对 PNG/JPEG 路径或内嵌 data URI，fit 为 contain 或 cover。video 无 src 时为占位框，有 src 时嵌入项目内的 MP4。建议提供宽高比 ratio 与 PNG/JPEG 数据 URI 的 poster，浏览器选取视频时自动提取。
 - table 和 chart 用 rows 二维数组。图表首行是系列名，首列为类别，余项为真实数值，kind 为 bar 或 line。表格和图表可用相同 dataId 关联，编辑器会同步未锁定页的同源数据。导出前核对锁定页及未关联数据。formula 需提供纯数学命名空间的 omml 和预览用 text。复杂数学排版在正式稿中复核。
 - 用户反馈及授权范围写入 decisions.md，单页意见不升级为长期偏好。样张或编辑器下载的偏好文件含 theme 与按页 ID 的 overrides。浏览器中使用「导入偏好」，或在制作前应用于对应未锁定页。只有用户明确要求时才持久化到用户偏好目录。
+
+单一规划稿迁移模板时保留规划，合并含规划的多份稿件后需根据新目标重建 planning。旧项目可继续原流程。使用 layouts.py 或从历史母版新建时自动设置 planningRequired。手写新 deck.json 也应设为 true。无审阅或摘要过期时仍可生成诊断预览，但不能批准交付。
 
 ## 选型和预览
 
