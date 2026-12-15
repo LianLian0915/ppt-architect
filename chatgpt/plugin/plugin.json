@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "ppt-architect",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "技术与咨询汇报的多轮策划、三套样张、离线编辑、预览确认与可编辑 PPTX 交付。",
   "author": {
     "name": "LianLian0915"
@@ -19,7 +19,7 @@
           "Interactive"
         ],
         "defaultPrompt": [
-          "根据我的年度工作资料，先列出一份咨询级年度汇报 PPT 大纲。",
+          "根据我的年度工作资料，先比较三条年度汇报主线，指出每条主线的证据缺口。",
           "帮我将旧 PPT 改写为结论先行、版式统一的技术汇报。",
           "请按 PPT Architect 流程制作可编辑的演示文稿并检查排版。"
         ]
