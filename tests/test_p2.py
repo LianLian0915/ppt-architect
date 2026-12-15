@@ -127,12 +127,20 @@ class Advanced(unittest.TestCase):
         self.path=out/'deck.json'
         self.deck=read(self.path)
         self.assertEqual(self.deck['theme'],'project')
-        self.deck['editorialReview']='advisory'
-        for page in self.deck['slides']:
-            for e in page['elements']:
-                e['text']='新内容'
+        from layouts import compose
+        from narrative import review
+        from planning import digest
+        self.assertIn('planning',review(self.deck)['counts'])
+        story=read(ROOT/'tests/planning-story.json')
+        cover,body=self.deck['slides']
+        self.deck['slides']=[dict(compose(s),masterLayout=(cover if i==0 else body)['masterLayout'])
+                             for i,s in enumerate(story['slides'])]
+        self.deck['planning']=story['planning']
+        # The synthetic fixture uses the same content with the two extracted master layouts.
+        self.deck['planning']['review']['digest']=digest(self.deck)
+        self.assertFalse(review(self.deck)['issues'])
         new=self.render()
-        self.assertEqual(len(Presentation(str(new)).slides),2)
+        self.assertEqual(len(Presentation(str(new)).slides),4)
         (out/'template/tokens.json').write_text('{}')
         with self.assertRaises(ValueError):
             check(self.path,'approved')

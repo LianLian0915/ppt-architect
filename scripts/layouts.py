@@ -64,5 +64,6 @@ if __name__=='__main__':
         parser.error('已有 deck.json，请在新项目内创建草稿')
     deck=read(args.story)
     deck.setdefault('editorialReview','strict')
+    deck['planningRequired']=True
     deck['slides']=[compose(s) for s in deck['slides']]
     save(target,validate(deck,target.parent))

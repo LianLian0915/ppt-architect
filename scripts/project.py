@@ -126,7 +126,7 @@ def fingerprint(deck):
     for f in [MASTER/'master.pptx', MASTER/'bg-1.png', MASTER/'bg-2.png',
               EDITOR/'index.html', EDITOR/'editor.js', EDITOR/'features.js', EDITOR/'presentation.js', Path(__file__).with_name('narrative.py'), Path(__file__).with_name('export_pptx.py'), Path(__file__).with_name('rewrite.py')]:
         h.update(f.read_bytes())
-    for script in ('motion.py','consistency.py','extract_template.py'):
+    for script in ('planning.py','motion.py','consistency.py','extract_template.py'):
         h.update(Path(__file__).with_name(script).read_bytes())
     return h.hexdigest()
 
@@ -140,6 +140,8 @@ def preview(path, samples=False, compare=None):
     if samples and deck['theme']=='project':
         raise ValueError('指定历史母版后直接生成完整预览')
     if samples:
+        deck.pop('planning',None)
+        deck.pop('planningRequired',None)
         deck['slides'] = deck['slides'][:3]
     from history import diff
     previous=None
@@ -182,6 +184,8 @@ def preview(path, samples=False, compare=None):
     save(version/'deck.json',deck)
     save(version/'changes.json',diff(previous or payload['before'] or {'slides':[]},deck))
     save(version/'review.json',critique)
+    if 'planning' in deck:
+        save(version/'argument-map.json',deck['planning']['nodes'])
     save(version/'design.json',design)
     for issue in critique['issues']:
         print(issue['page'],issue['code'],issue['message'])
@@ -191,11 +195,33 @@ def preview(path, samples=False, compare=None):
     print(out)
 
 
+def strict(deck):
+    return deck.get('editorialReview')=='strict' or deck.get('planningRequired') or 'planning' in deck
+
+
+def inspect_content(path):
+    from planning import visible
+    from layouts import compose
+    deck = read(path)
+    if any('blocks' in s for s in deck['slides']):
+        deck['slides'] = [compose(s) for s in deck['slides']]
+        deck['planningRequired'] = True
+    critique = review(validate(deck,path.parent))
+    save(path.parent/'content-review.json',critique)
+    save(path.parent/'reader.json',visible(deck))
+    if 'planning' in deck:
+        save(path.parent/'argument-map.json',deck['planning']['nodes'])
+    print(dump(critique['planning']))
+    for issue in critique['issues']:
+        print(issue['page'],issue['code'],issue['message'])
+    return critique
+
+
 def check(path,stage):
     state = read(path.parent/'project.json')
     deck = snapshot(path)
     folder = path.parent/'previews'/state['version']
-    if stage=='approved' and deck.get('editorialReview')=='strict' and review(deck)['issues']:
+    if stage=='approved' and strict(deck) and review(deck)['issues']:
         raise ValueError('内容审阅尚未通过')
     if (state['stage'] != stage or state['hash'] != fingerprint(deck)
             or state['html'] != digest((folder/'index.html').read_bytes())
@@ -206,17 +232,19 @@ def check(path,stage):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('action',choices=['samples','preview','approve'])
+    parser.add_argument('action',choices=['audit','samples','preview','approve'])
     parser.add_argument('deck',type=Path)
     parser.add_argument('--compare',type=Path)
     parser.add_argument('--confirmed-version')
     args = parser.parse_args()
-    if args.action == 'approve':
+    if args.action == 'audit':
+        inspect_content(args.deck)
+    elif args.action == 'approve':
         state,current = check(args.deck,'preview')
         if args.confirmed_version != state['version']:
             parser.error('仅在用户确认后指定 --confirmed-version vNNN')
         deck_issues=review(current)['issues']
-        if deck_issues and current.get('editorialReview')=='strict':
+        if deck_issues and strict(current):
             parser.error(f'尚有 {len(deck_issues)} 项内容问题，先修订并预览')
         state['stage']='approved'
         save(args.deck.parent/'project.json',state)

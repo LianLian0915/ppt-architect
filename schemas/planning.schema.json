@@ -1,0 +1,166 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mode", "audience", "decision", "selected", "nodes", "ideas"],
+  "properties": {
+    "mode": {"enum": ["active", "faithful", "research"]},
+    "audience": {"type": "string", "pattern": "\\S"},
+    "decision": {"type": "string", "pattern": "\\S"},
+    "selected": {"type": "string", "pattern": "\\S"},
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "page", "type", "text"],
+        "properties": {
+          "id": {"type": "string", "pattern": "\\S"},
+          "page": {"type": "string", "pattern": "\\S"},
+          "type": {
+            "enum": ["question", "problem", "solution", "claim", "evidence", "risk", "mitigation", "action", "test", "hypothesis", "conclusion", "counter"]
+          },
+          "text": {"type": "string", "pattern": "\\S"},
+          "needs": {
+            "type": "array",
+            "items": {"type": "string", "pattern": "\\S"},
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "source": {"type": "string", "pattern": "\\S"},
+          "formula": {"type": "string", "pattern": "\\S"},
+          "conditions": {"type": "string", "pattern": "\\S"},
+          "metric": {"type": "string", "pattern": "\\S"},
+          "unit": {"type": "string", "pattern": "\\S"},
+          "baseline": {"type": "string", "pattern": "\\S"},
+          "criterion": {"type": "string", "pattern": "\\S"},
+          "response": {"type": "string", "pattern": "\\S"},
+          "kind": {"enum": ["fact", "external", "computed", "inference", "proposal"]}
+        }
+      },
+      "minItems": 1
+    },
+    "ideas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["idea", "rationale", "test"],
+        "properties": {
+          "idea": {"type": "string", "pattern": "\\S"},
+          "rationale": {"type": "string", "pattern": "\\S"},
+          "test": {"type": "string", "pattern": "\\S"}
+        }
+      },
+      "minItems": 0
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "audience", "thesis", "path", "benefit", "cost", "support", "gap"],
+        "properties": {
+          "id": {"type": "string", "pattern": "\\S"},
+          "audience": {"type": "string", "pattern": "\\S"},
+          "thesis": {"type": "string", "pattern": "\\S"},
+          "path": {"type": "string", "pattern": "\\S"},
+          "benefit": {"type": "string", "pattern": "\\S"},
+          "cost": {"type": "string", "pattern": "\\S"},
+          "support": {"type": "string", "pattern": "\\S"},
+          "gap": {"type": "string", "pattern": "\\S"}
+        }
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "fixedReason": {"type": "string", "pattern": "\\S"},
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["digest", "roles", "findings", "reader", "answers", "logic", "insight"],
+      "properties": {
+        "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "roles": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "\\S"},
+          "minItems": 2,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["role", "page", "concern", "rationale", "fix", "uncertainty", "status"],
+            "properties": {
+              "role": {"type": "string", "pattern": "\\S"},
+              "page": {"type": "string", "pattern": "\\S"},
+              "concern": {"type": "string", "pattern": "\\S"},
+              "rationale": {"type": "string", "pattern": "\\S"},
+              "fix": {"type": "string", "pattern": "\\S"},
+              "uncertainty": {"type": "string", "pattern": "\\S"},
+              "status": {"enum": ["open", "resolved", "disclosed"]}
+            }
+          },
+          "minItems": 0
+        },
+        "reader": {"enum": ["self", "independent"]},
+        "answers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["message", "why", "solution", "evidence", "uncertainty", "next", "decision"],
+          "properties": {
+            "message": {"type": "string", "pattern": "\\S"},
+            "why": {"type": "string", "pattern": "\\S"},
+            "solution": {"type": "string", "pattern": "\\S"},
+            "evidence": {"type": "string", "pattern": "\\S"},
+            "uncertainty": {"type": "string", "pattern": "\\S"},
+            "next": {"type": "string", "pattern": "\\S"},
+            "decision": {"type": "string", "pattern": "\\S"}
+          }
+        },
+        "logic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["thesis", "continuity", "support", "fit", "rigor", "completeness", "action"],
+          "properties": {
+            "thesis": {"$ref": "#/definitions/rating"},
+            "continuity": {"$ref": "#/definitions/rating"},
+            "support": {"$ref": "#/definitions/rating"},
+            "fit": {"$ref": "#/definitions/rating"},
+            "rigor": {"$ref": "#/definitions/rating"},
+            "completeness": {"$ref": "#/definitions/rating"},
+            "action": {"$ref": "#/definitions/rating"}
+          }
+        },
+        "insight": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["problem", "value", "alternatives", "integration", "feasibility", "audience"],
+          "properties": {
+            "problem": {"$ref": "#/definitions/rating"},
+            "value": {"$ref": "#/definitions/rating"},
+            "alternatives": {"$ref": "#/definitions/rating"},
+            "integration": {"$ref": "#/definitions/rating"},
+            "feasibility": {"$ref": "#/definitions/rating"},
+            "audience": {"$ref": "#/definitions/rating"}
+          }
+        }
+      }
+    }
+  },
+  "anyOf": [{"required": ["routes"]}, {"required": ["fixedReason"]}],
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "rating": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["points", "reason"],
+      "properties": {
+        "points": {"type": "integer", "minimum": 0, "maximum": 100},
+        "reason": {"type": "string", "pattern": "\\S"}
+      }
+    }
+  }
+}

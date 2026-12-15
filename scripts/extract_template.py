@@ -204,7 +204,7 @@ def create(template,out,selection):
             elements.append(e)
         slides.append(dict(id=f'P{i}',cover=p.get('cover',False),masterLayout=p['masterLayout'],elements=elements))
     save(out/'deck.json',dict(theme='project',templateHash=signature(folder),
-                              editorialReview='strict',slides=slides))
+                              editorialReview='strict',planningRequired=True,slides=slides))
 
 
 if __name__=='__main__':

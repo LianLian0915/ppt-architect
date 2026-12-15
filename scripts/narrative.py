@@ -1,5 +1,6 @@
 """Review the actual content, separately from geometry and style."""
 import re
+from planning import audit, scope_warning
 from collections import Counter
 
 
@@ -21,6 +22,9 @@ def review(deck):
             if not deck.get('source') and '待填写' in title+body:
                 warn('placeholder','请填写模板槽位')
             continue
+        warning = scope_warning(title+' '+page.get('claim',''), page.get('evidence','')+' '+body)
+        if warning:
+            warn('scopeJump', warning)
         if not title.strip():
             warn('title','为本页写出要解释的问题或可验证的判断')
         if title and title in known:
@@ -75,7 +79,8 @@ def review(deck):
                     warn('isolated','存在未连接模块：'+'、'.join(sorted(nodes-touched)))
                 if not any(a.get('label') for a in links):
                     warn('handoff','标明关键连线传递的数据、触发条件或反馈')
-    return dict(outline=outline,issues=issues,counts=dict(Counter(i['code'] for i in issues)))
+    planning = audit(deck, issues)
+    return dict(planning=planning,outline=outline,issues=issues,counts=dict(Counter(i['code'] for i in issues)))
 
 
 def route(a,b,link):

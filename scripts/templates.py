@@ -80,6 +80,10 @@ def migrate(paths,target,out):
             if 'theme' in s:
                 s['theme']=target
             new['slides'].append(s)
+        if deck.get('planningRequired') or 'planning' in deck:
+            new['planningRequired'] = True
+            if len(paths) == 1 and 'planning' in deck:
+                new['planning'] = deck['planning']
         if deck.get('editorialReview')=='strict':
             new['editorialReview']='strict'
     if conflicts:

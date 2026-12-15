@@ -1,0 +1,370 @@
+{
+  "theme": "huayan-modern",
+  "editorialReview": "strict",
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "T01",
+      "blocks": [
+        {
+          "text": "响应慢，先查排队还是计算？"
+        },
+        {
+          "text": "教学样例 · 合成数据，不代表真实系统"
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "layout": "T11",
+      "intent": "architecture",
+      "title": "一次查询如何经过校验、执行和复核？",
+      "claim": "记录每个环节的开始与结束，才能定位等待发生在哪里。",
+      "subtitle": "示意架构。时间记录由执行服务写入，复核端只接收结果。",
+      "evidence": "教学用接口定义，非实际部署拓扑",
+      "blocks": [
+        {
+          "id": "input",
+          "text": "请求入口\n校验字段"
+        },
+        {
+          "id": "engine",
+          "text": "执行服务\n等待队列 → 计算结果"
+        },
+        {
+          "id": "check",
+          "text": "复核端\n检查返回值"
+        },
+        {
+          "id": "store",
+          "text": "计时记录    /    请求 ID、入队、开始执行、返回时间"
+        }
+      ],
+      "links": [
+        {
+          "from": "input",
+          "to": "engine",
+          "label": "有效请求"
+        },
+        {
+          "from": "engine",
+          "to": "check",
+          "label": "返回结果"
+        },
+        {
+          "from": "engine",
+          "to": "store",
+          "label": "写入时间戳",
+          "x": 660,
+          "y": 452
+        }
+      ],
+      "notes": "先说清何时入队、何时开始计算。仅凭一次总耗时无法判断瓶颈。"
+    },
+    {
+      "id": "timing",
+      "layout": "T16",
+      "title": "三个样本中，排队用时都超过了计算用时",
+      "subtitle": "同一计时口径下的三个模拟请求。小样本可用来说明排查方法，不能推断线上分布。",
+      "claim": "应先检查队列积压。",
+      "evidence": "教学样例，模拟请求 A、B、C 的两个耗时分量。",
+      "transition": "用执行服务的入队和执行时间戳拆分等待与计算。",
+      "blocks": [
+        {
+          "type": "chart",
+          "unit": "毫秒",
+          "focus": 0,
+          "insight": "样本 B 的排队时间比计算多 60 毫秒。",
+          "rows": [
+            [
+              "请求",
+              "排队",
+              "计算"
+            ],
+            [
+              "A",
+              60,
+              20
+            ],
+            [
+              "B",
+              90,
+              30
+            ],
+            [
+              "C",
+              80,
+              25
+            ]
+          ]
+        },
+        {
+          "text": "以请求 B 为例\n\n排队 90 毫秒，计算 30 毫秒。两段合计 120 毫秒，排队占 75%。\n\n下一步对照队列长度和并发数，检查是否存在积压。",
+          "line": 1.35
+        }
+      ],
+      "notes": "排队时间由执行开始减入队时间得到。没有队列长度记录，暂时无法判断具体成因。"
+    },
+    {
+      "id": "decision",
+      "layout": "T17",
+      "intent": "plan",
+      "title": "先核对排队时间，再决定是否扩容",
+      "claim": "建议批准一次分层复测，暂缓扩容。",
+      "transition": "模拟请求不能代表线上负载，需验证是否普遍存在排队。",
+      "blocks": [
+        {
+          "text": "建议批准分层复测。三个模拟请求都在排队上花了更多时间，但不足以支持扩容。"
+        },
+        {
+          "text": "按并发数分组，在相同请求类型下记录队列长度、排队和计算耗时。"
+        },
+        {
+          "text": "若各组排队中位数都高于计算中位数，再排查积压。否则分别检查慢请求。"
+        }
+      ]
+    }
+  ],
+  "planning": {
+    "mode": "active",
+    "audience": "服务负责人",
+    "decision": "是否批准复测",
+    "selected": "A",
+    "routes": [
+      {
+        "id": "A",
+        "audience": "服务负责人",
+        "thesis": "先复测排队",
+        "path": "拆分耗时 → 对比 → 复测",
+        "benefit": "低成本定位",
+        "cost": "需采集数据",
+        "support": "三个模拟请求",
+        "gap": "线上分布"
+      },
+      {
+        "id": "B",
+        "audience": "运维",
+        "thesis": "暂缓扩容",
+        "path": "成本 → 利用率 → 容量试验",
+        "benefit": "避免浪费",
+        "cost": "需要压测",
+        "support": "尚无容量证据",
+        "gap": "预算与利用率"
+      },
+      {
+        "id": "C",
+        "audience": "开发",
+        "thesis": "建立计时规范",
+        "path": "追踪盲区 → 时间戳 → 一致性校验",
+        "benefit": "改善可观测性",
+        "cost": "需改接口",
+        "support": "有接口示意",
+        "gap": "时钟同步情况"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "Q",
+        "page": "cover",
+        "type": "question",
+        "text": "优先排查哪一段？",
+        "needs": []
+      },
+      {
+        "id": "P",
+        "page": "flow",
+        "type": "problem",
+        "text": "总耗时不能区分瓶颈",
+        "needs": [
+          "Q"
+        ]
+      },
+      {
+        "id": "S",
+        "page": "flow",
+        "type": "solution",
+        "text": "用入队、开始和结束时间拆分",
+        "needs": [
+          "P"
+        ]
+      },
+      {
+        "id": "E",
+        "page": "timing",
+        "type": "evidence",
+        "text": "60/90/80 对 20/30/25",
+        "needs": [
+          "S"
+        ],
+        "kind": "fact",
+        "source": "教学模拟表 A-C 行",
+        "metric": "排队时间",
+        "unit": "毫秒",
+        "conditions": "模拟 A/B/C",
+        "baseline": "同请求计算时间"
+      },
+      {
+        "id": "C",
+        "page": "timing",
+        "type": "claim",
+        "text": "三个样本排队均较长",
+        "needs": [
+          "E"
+        ],
+        "metric": "排队时间",
+        "unit": "毫秒",
+        "conditions": "模拟 A/B/C",
+        "baseline": "同请求计算时间"
+      },
+      {
+        "id": "R",
+        "page": "decision",
+        "type": "risk",
+        "text": "模拟数据不代表线上",
+        "needs": [
+          "C"
+        ]
+      },
+      {
+        "id": "M",
+        "page": "decision",
+        "type": "mitigation",
+        "text": "线上分层复核",
+        "needs": [
+          "R"
+        ]
+      },
+      {
+        "id": "A",
+        "page": "decision",
+        "type": "action",
+        "text": "记录分段耗时",
+        "needs": [
+          "M"
+        ]
+      },
+      {
+        "id": "T",
+        "page": "decision",
+        "type": "test",
+        "text": "检查积压假设",
+        "needs": [
+          "A"
+        ],
+        "conditions": "按并发分组，固定请求类型",
+        "criterion": "各组排队中位数高于计算中位数"
+      },
+      {
+        "id": "D",
+        "page": "decision",
+        "type": "conclusion",
+        "text": "建议先复测排队，暂缓扩容",
+        "needs": [
+          "Q",
+          "C",
+          "A"
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "idea": "也可能是慢请求阻塞队列",
+        "rationale": "总耗时无法区分排队和执行",
+        "test": "按请求类型和并发数分组，比对两段耗时中位数"
+      }
+    ],
+    "review": {
+      "digest": "c8346289e1c32144a9a2c3b02d6cad1c2dd22a7bae5fe4576abcf903bdb2d8e4",
+      "roles": [
+        "运维",
+        "负责人"
+      ],
+      "reader": "self",
+      "findings": [
+        {
+          "role": "运维",
+          "page": "timing",
+          "concern": "能代表线上吗？",
+          "rationale": "仅有模拟数据",
+          "fix": "限定为三个样本",
+          "uncertainty": "线上分布未知",
+          "status": "disclosed"
+        },
+        {
+          "role": "负责人",
+          "page": "decision",
+          "concern": "何时值得继续排查？",
+          "rationale": "需要可识别的信号",
+          "fix": "加入分组比较判据",
+          "uncertainty": "采样窗口未定",
+          "status": "resolved"
+        }
+      ],
+      "answers": {
+        "message": "先复测排队",
+        "why": "三例排队均更久",
+        "solution": "分段计时",
+        "evidence": "A 60>20，B 90>30，C 80>25 毫秒",
+        "uncertainty": "仅模拟",
+        "next": "分层复测",
+        "decision": "批准复测，暂缓扩容"
+      },
+      "logic": {
+        "thesis": {
+          "points": 95,
+          "reason": "首尾回答排查优先级"
+        },
+        "continuity": {
+          "points": 90,
+          "reason": "从计时到样本再到复测"
+        },
+        "support": {
+          "points": 80,
+          "reason": "仅支持小样本观察"
+        },
+        "fit": {
+          "points": 90,
+          "reason": "拆分总耗时定位等待"
+        },
+        "rigor": {
+          "points": 75,
+          "reason": "缺采样窗口"
+        },
+        "completeness": {
+          "points": 80,
+          "reason": "未指定执行人"
+        },
+        "action": {
+          "points": 85,
+          "reason": "有分组判据"
+        }
+      },
+      "insight": {
+        "problem": {
+          "points": 90,
+          "reason": "识别总耗时盲区"
+        },
+        "value": {
+          "points": 75,
+          "reason": "指出扩容可能过早"
+        },
+        "alternatives": {
+          "points": 65,
+          "reason": "未展开慢请求机制"
+        },
+        "integration": {
+          "points": 85,
+          "reason": "连接接口与计时"
+        },
+        "feasibility": {
+          "points": 80,
+          "reason": "还需验证日志覆盖率"
+        },
+        "audience": {
+          "points": 90,
+          "reason": "明确请求批准复测"
+        }
+      }
+    }
+  }
+}
