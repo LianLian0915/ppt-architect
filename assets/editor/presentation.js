@@ -80,3 +80,55 @@ function reportPanel(center,nav,s){
     });
   }
 }
+
+function planningPanel(center){
+  if(modifiedSinceReview){
+    node(center,'p','内容已编辑，重新审阅后更新论证与评分。');
+    return;
+  }
+  const {planning:report,outline,issues}=payload.critique;
+  const plan=deck.planning, scores=report.scores;
+  const panel=node(center,'details');
+  node(panel,'summary','内容审阅 · '+report.status+(scores?'　逻辑 '+scores.logic+'　洞察 '+scores.insight:'　暂无评分'));
+  const line=(parent,page,text)=>{
+    const row=node(parent,'p'),i=deck.slides.findIndex(s=>s.id===page);
+    if(i>=0)button(row,'第 '+(i+1)+' 页',()=>go(i));
+    node(row,'span',' '+text);
+  };
+  function section(title){
+    const box=node(panel,'details');
+    node(box,'summary',title);
+    return box;
+  }
+  if(plan)node(panel,'p',plan.audience+' · '+plan.decision);
+  const story=section('连读标题与主线');
+  for(const route of plan?.routes||[])
+    node(story,'p',(plan.selected===route.id?'✓ ':'')+route.thesis+' · '+route.path+' · 缺口 '+route.gap);
+  for(const item of outline)line(story,item.page,item.title+'　'+item.transition);
+  const gaps=section('逻辑缺口与逐页问题（'+issues.length+'）');
+  for(const issue of issues)line(gaps,issue.page,issue.message);
+  if(!plan)return;
+  const graph=section('论证图 · 前提 → 判断'), evidence=section('证据与反证'), pending=section('待验证与拓展建议');
+  const kinds={question:'问题',problem:'难点',solution:'方案',claim:'判断',evidence:'证据',counter:'反证',risk:'风险',mitigation:'应对',action:'行动',test:'验证',hypothesis:'假设',conclusion:'结论'};
+  for(const n of plan.nodes){
+    const deps=n.needs?.length?n.needs.join(' + ')+' → ':'';
+    line(graph,n.page,deps+n.id+' · '+kinds[n.type]+'　'+n.text);
+    if(['evidence','counter'].includes(n.type))
+      line(evidence,n.page,[n.text,n.source,n.formula,n.metric,n.unit,n.baseline,n.conditions,n.response].filter(Boolean).join(' · '));
+    if(['hypothesis','action','test','risk'].includes(n.type))
+      line(pending,n.page,[kinds[n.type],n.text,n.conditions,n.criterion].filter(Boolean).join(' · '));
+  }
+  for(const item of plan.ideas)node(pending,'p','建议 · '+item.idea+'　依据 · '+item.rationale+'　验证 · '+item.test);
+  if(!scores)return;
+  const r=plan.review, review=section('角色质疑与读者测试 · '+(r.reader==='self'?'自审':'独立审阅'));
+  for(const f of r.findings)
+    line(review,f.page,[f.role,({open:'未解决',resolved:'已修正',disclosed:'已披露'})[f.status],f.concern,f.rationale,f.fix,f.uncertainty].join(' · '));
+  const labels={message:'核心判断',why:'原因',solution:'方案',evidence:'证据',uncertainty:'不确定性',next:'下一步',decision:'决策',
+    thesis:'主张',continuity:'连贯',support:'支撑',fit:'问题匹配',rigor:'严谨性',completeness:'完整性',action:'行动',
+    problem:'发现问题',value:'潜在价值',alternatives:'备选方案',integration:'技术整合',feasibility:'可行性',audience:'听众价值'};
+  for(const [key,value] of Object.entries(r.answers))node(review,'p',labels[key]+' · '+value);
+  for(const group of ['logic','insight']){
+    const box=section((group==='logic'?'逻辑':'洞察')+'评分依据');
+    for(const [key,v] of Object.entries(r[group]))node(box,'p',labels[key]+' '+v.points+' / 100 · '+v.reason);
+  }
+}

@@ -349,6 +349,7 @@ function render(){
   const stage=node(center,'div');stage.id='stage';picture(stage,s,theme(s),true);
   const status=node(center,'div',theme(s).name+'　·　'+(s.locked?'页面已锁定':'编辑后下载 JSON，再生成完整预览确认'));status.id='status';
   reportPanel(center,nav,s);
+  planningPanel(center);
   if(s.elements.some(e=>e.type==='formula'))node(center,'p','浏览器支持常用数学结构。请核对正式稿字体与对齐。');
   if(!deck.source)node(center,'h3','演讲备注');if(!deck.source)area(center,s.notes||'',v=>edit(()=>s.notes=v)).disabled=!!s.locked;
   if(!modifiedSinceReview)for(const issue of payload.critique.issues.filter(a=>a.page===s.id))
