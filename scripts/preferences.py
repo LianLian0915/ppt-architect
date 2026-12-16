@@ -80,6 +80,27 @@ def undo(store):
     save(store,current)
 
 
+def draft_defaults(deck):
+    """Fill omitted options only when creating a fresh story."""
+    if deck.get('source') or deck.get('theme') == 'project':
+        return deck
+    defaults = read(Path(__file__).resolve().parents[1]/'preferences/default.json')
+    deck.setdefault('theme', defaults['theme'])
+    hints = deck.setdefault('designHints', {})
+    for key,value in defaults.items():
+        if key not in ('theme','overrides','labels','fit'):
+            hints.setdefault(key,value)
+    for page in deck['slides']:
+        if page.get('locked'):
+            continue
+        for e in page['elements']:
+            if e['type']=='chart':
+                e.setdefault('labels',hints.get('labels',defaults['labels']))
+            if e['type']=='image':
+                e.setdefault('fit',hints.get('fit',defaults['fit']))
+    return deck
+
+
 def apply(deck,defaults):
     if deck.get('source') or deck['theme']=='project':
         raise ValueError('旧稿和项目母版不应用全局默认值')
@@ -98,7 +119,7 @@ def apply(deck,defaults):
             if e['type']=='image' and 'fit' in defaults:
                 e.setdefault('fit',defaults['fit'])
     # These are drafting instructions. Resizing existing objects automatically can cause collisions.
-    deck['designHints']={k:v for k,v in defaults.items() if k in ['framing','figure','motion']}
+    deck.setdefault('designHints',{}).update({k:v for k,v in defaults.items() if k in ['framing','figure','motion']})
     return deck
 
 

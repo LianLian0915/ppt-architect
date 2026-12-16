@@ -1,5 +1,7 @@
 """Explainable visual checks on logical design coordinates. Scores are advisory."""
 from collections import Counter
+import math
+import unicodedata
 
 
 def contrast(fg,bg):
@@ -26,6 +28,15 @@ def score(deck,styles):
         key=s.get('theme',deck['theme'])
         t=styles[key]
         findings=[]
+        hints=deck.get('designHints',{})
+        content=[e for e in s['elements'] if e.get('role') not in ('title','subtitle')]
+        if hints.get('zeroVerticalDeadWhitespace') and content and not s.get('cover'):
+            top=min(e['y'] for e in content)
+            bottom=max(e['y']+e['h'] for e in content)
+            if top>350 or bottom<430:
+                findings.append(dict(page=s['id'],element=content[0]['id'],rule='正文纵向留白',points=2,
+                                     actual=[top,bottom],expected='核对上下空带，优先放大主图或调整布局'))
+
         for e in s['elements']:
             def flag(rule,points,actual,expected):
                 findings.append(dict(page=s['id'],element=e['id'],rule=rule,points=points,
@@ -42,6 +53,12 @@ def score(deck,styles):
                 if max(abs(e['x']-xy[0]),abs(e['y']-xy[1]))>6:
                     flag('标题对齐',8,[e['x'],e['y']],list(xy))
             size=e.get('size',t['title'] if title else t['size'])
+            limit=hints.get('maxNarrativeLinesPerBox')
+            if limit and not title and not s.get('cover') and e['type']=='text':
+                lines=sum(max(1,math.ceil(sum(1 if unicodedata.east_asian_width(c) in 'WF' else .55
+                          for c in line)*size/e['w'])) for line in e['text'].split('\n'))
+                if lines>limit:
+                    flag('说明文字估算行数',3,lines,f'建议 ≤{limit} 行，优先精简或改为图表')
             if title and not s.get('cover') and abs(size-t['title'])>4:
                 flag('标题字号',5,size,t['title'])
             elif size<16:

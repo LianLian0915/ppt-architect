@@ -228,6 +228,7 @@ function properties(){
       });
     });
     if(e.type==='chart'){
+      field('数值标签',(e.labels??(e.rows.length<=10))?'on':'off',v=>edit(()=>e.labels=v==='on'),[['on','显示'],['off','隐藏']]);
       field('单位',e.unit||'',v=>edit(()=>e.unit=v));
       field('重点系列',e.focus??-1,v=>edit(()=>{if(+v<0)delete e.focus;else e.focus=+v}),
         [[-1,'各系列'],...e.rows[0].slice(1).map((a,i)=>[i,a])]);

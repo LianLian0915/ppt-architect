@@ -1,1 +1,18 @@
-{"theme":"huayan-classic","overrides":{}}
+{
+  "theme": "huayan-classic",
+  "overrides": {},
+  "labels": true,
+  "fit": "contain",
+  "motion": "none",
+  "framing": "open",
+  "figure": "large",
+  "visualFirst": true,
+  "preferChartsAndTablesOverProse": true,
+  "maxNarrativeLinesPerBox": 2,
+  "keepNativeChartsWithDataLabels": true,
+  "naturalAspectRatioImages": true,
+  "zeroVerticalDeadWhitespace": true,
+  "highlightKeyMetrics": true,
+  "ganttAndTimelineForSchedules": true,
+  "narrative": "总分总"
+}
