@@ -1,7 +1,6 @@
 """Explainable visual checks on logical design coordinates. Scores are advisory."""
 from collections import Counter
-import math
-import unicodedata
+from cards import lines as estimate_lines
 
 
 def contrast(fg,bg):
@@ -54,9 +53,10 @@ def score(deck,styles):
                     flag('标题对齐',8,[e['x'],e['y']],list(xy))
             size=e.get('size',t['title'] if title else t['size'])
             limit=hints.get('maxNarrativeLinesPerBox')
-            if limit and not title and not s.get('cover') and e['type']=='text':
-                lines=sum(max(1,math.ceil(sum(1 if unicodedata.east_asian_width(c) in 'WF' else .55
-                          for c in line)*size/e['w'])) for line in e['text'].split('\n'))
+            if limit and not title and not s.get('cover') and e['type'] in ('text','rect'):
+                lines=estimate_lines(e['text'],size,e['w'])
+                if e['type']=='rect' and e['h']>max(150,lines*size*3.2):
+                    flag('卡片内部留白',3,round(lines*size*1.35/e['h'],2),'拆成紧凑子卡片，或按文字收紧高度')
                 if lines>limit:
                     flag('说明文字估算行数',3,lines,f'建议 ≤{limit} 行，优先精简或改为图表')
             if title and not s.get('cover') and abs(size-t['title'])>4:

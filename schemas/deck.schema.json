@@ -5,7 +5,10 @@
     "theme":{"$ref":"#/definitions/theme"},
     "editorialReview":{"enum":["strict","advisory"]},
     "planning":{"type":"object"},
-    "designHints":{"type":"object","properties":{"maxNarrativeLinesPerBox":{"type":"integer","minimum":1}}},
+    "designHints":{"type":"object","properties":{
+      "targetVisualShare":{"type":"number","minimum":0,"maximum":1},
+      "targetImageShare":{"type":"number","minimum":0,"maximum":1},
+      "maxNarrativeLinesPerBox":{"type":"integer","minimum":1}}},
     "planningRequired":{"type":"boolean"},
     "slides":{"type":"array","minItems":1,"items":{
       "type":"object","required":["id","elements"],
@@ -47,6 +50,8 @@
         "focus":{"type":"integer","minimum":0},"highlights":{"type":"array","items":{"type":"integer","minimum":0}},
         "ratio":{"type":"number","exclusiveMinimum":0},
         "crop":{"type":"object","additionalProperties":{"type":"number","minimum":0,"exclusiveMaximum":1}},
+        "geometry":{"enum":["square","round","pill","diagonal","snip"]},
+        "tableStyle":{"enum":["classic","soft","striped","minimal"]},
         "labels":{"type":"boolean"},
         "fit":{"enum":["contain","cover"]},"kind":{"enum":["line","bar"]}
       }

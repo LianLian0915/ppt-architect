@@ -25,19 +25,23 @@
       "blocks": [
         {
           "id": "input",
-          "text": "请求入口\n校验字段"
+          "text": "请求入口\n校验字段",
+          "geometry": "round"
         },
         {
           "id": "engine",
-          "text": "执行服务\n等待队列 → 计算结果"
+          "text": "执行服务\n等待队列 → 计算结果",
+          "geometry": "round"
         },
         {
           "id": "check",
-          "text": "复核端\n检查返回值"
+          "text": "复核端\n检查返回值",
+          "geometry": "round"
         },
         {
           "id": "store",
-          "text": "计时记录    /    请求 ID、入队、开始执行、返回时间"
+          "text": "计时记录    /    请求 ID、入队、开始执行、返回时间",
+          "geometry": "round"
         }
       ],
       "links": [
@@ -279,7 +283,7 @@
       }
     ],
     "review": {
-      "digest": "693b9ea37c57bbc7cb9ad1ec665f415d0ad0a4417add36b3259db0e9ecd6bc8e",
+      "digest": "246a9103a7f6a73aa242460b4c4f5e39fd901f3aafb7f631729c6fa74ce7fc45",
       "roles": [
         "运维",
         "负责人"

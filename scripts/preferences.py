@@ -90,10 +90,19 @@ def draft_defaults(deck):
     for key,value in defaults.items():
         if key not in ('theme','overrides','labels','fit'):
             hints.setdefault(key,value)
+    table_number=0
     for page in deck['slides']:
         if page.get('locked'):
             continue
         for e in page['elements']:
+            if e['type']=='rect':
+                e.setdefault('geometry',hints['cardGeometry'])
+            if e['type']=='table':
+                style=hints['tableStyle']
+                if style=='auto':
+                    style=('soft','striped','minimal')[table_number%3]
+                e.setdefault('tableStyle',style)
+                table_number+=1
             if e['type']=='chart':
                 e.setdefault('labels',hints.get('labels',defaults['labels']))
             if e['type']=='image':

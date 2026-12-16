@@ -107,6 +107,13 @@ function picture(parent,s,t,live=false){
       color,fontWeight:(e.bold??title)?700:400,textAlign:e.align||'left',lineHeight:e.line||1.15,
       backgroundColor:e.fill||(['rect','ellipse','video'].includes(e.type)?t.surface:'transparent')});
     if(e.type==='ellipse')n.style.borderRadius='50%';
+    if(e.type==='rect'){
+      const d=Math.min(e.w,e.h);
+      if(e.geometry==='round')n.style.borderRadius=Math.min(16,d*.18)+'px';
+      if(e.geometry==='pill')n.style.borderRadius=d/2+'px';
+      if(e.geometry==='diagonal')n.style.borderRadius=(d/6)+'px 0';
+      if(e.geometry==='snip')n.style.clipPath='polygon(0 0,calc(100% - '+d/6+'px) 0,100% '+d/6+'px,100% 100%,0 100%)';
+    }
     if(e.type==='image')imageView(n,e);
     else if(e.type==='formula'){
       try{
@@ -127,10 +134,21 @@ function picture(parent,s,t,live=false){
       Object.assign(v.style,{width:'100%',height:'100%',objectFit:'contain'});
     }
     else if(e.type==='table'){
-      const table=node(n,'table');
+      const table=node(n,'table'),style=e.tableStyle||'classic';
+      if(style==='soft'){
+        const d=Math.min(e.w,e.h);
+        Object.assign(n.style,{borderRadius:d*.07+'px',padding:d*.035+'px',boxSizing:'border-box',backgroundColor:t.surface});
+      }
       e.rows.forEach((row,i)=>{
-        const tr=node(table,'tr');tr.style.background=i?t.surface:t.primary;tr.style.color=i?t.text:'white';
-        row.forEach(cell=>node(tr,'td',cell));
+        const tr=node(table,'tr');
+        tr.style.background=i?(style==='classic'||(style!=='minimal'&&i%2===0)?t.surface:'white'):(style==='minimal'?t.surface:t.primary);
+        tr.style.color=i?t.text:style==='minimal'?t.primary:'white';
+        if(!i)tr.style.fontWeight='bold';
+        row.forEach(cell=>{
+          const td=node(tr,'td',cell);
+          if(style!=='classic')td.style.border='none';
+          if(style==='minimal')td.style.borderBottom='1px solid #CED9EB';
+        });
       });
     }else if(e.type==='chart')graph(n,e,t);
     else if(e.type==='arrow'){
@@ -215,12 +233,17 @@ function properties(){
     [['','选择重排'],['two','双栏'],['three','三栏'],['stack','纵向'],['grid','两列网格']]);
   button(p,'添加视频',()=>edit(()=>{selected=uuid();s.elements.push({id:selected,type:'video',text:'视频预留',x:64,y:160,w:640,h:360})}));
   button(p,'添加公式',()=>edit(()=>{selected=uuid();s.elements.push({id:selected,type:'formula',text:'x',omml:'<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:r><m:t>x</m:t></m:r></m:oMath>',x:64,y:160,w:420,h:100,size:32})}));
+  button(p,'添加卡片',()=>edit(()=>{selected=uuid();s.elements.push({id:selected,type:'rect',geometry:'round',role:'item',align:'center',text:'新文字',x:64,y:160,w:300,h:68})}));
   button(p,'添加文字',()=>edit(()=>{selected=uuid();s.elements.push({id:selected,type:'text',x:64,y:160,w:400,h:60,text:'新文字'})}));
   button(p,'添加图片',()=>pick('image/png,image/jpeg',file=>{
     const r=new FileReader();r.onload=()=>edit(()=>{selected=uuid();s.elements.push({id:selected,type:'image',src:r.result,x:64,y:160,w:420,h:280})});r.readAsDataURL(file)
   }));
   if(!e){node(p,'p','点击元素调整属性，拖动右下角改变尺寸。');return}
   node(p,'h3','元素 · '+e.type);selection(p,s,e);editLinks(p,s,e);
+  if(e.type==='rect')field('卡片形状',e.geometry||'square',v=>edit(()=>e.geometry=v),
+    [['square','直角'],['round','圆角'],['pill','胶囊'],['diagonal','对角圆角'],['snip','切角']]);
+  if(e.type==='table')field('表格样式',e.tableStyle||'classic',v=>edit(()=>e.tableStyle=v),
+    [['classic','经典'],['soft','圆角底板'],['striped','斑马纹'],['minimal','简线']]);
   if(e.type==='image'){
     cropFields(p,e);
     button(p,'替换图片',()=>replaceImage(e));

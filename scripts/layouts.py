@@ -1,6 +1,7 @@
 """Position ordered content blocks without overwriting hand-edited slides."""
 import argparse
 from pathlib import Path
+from cards import expand
 from project import read,save,validate
 
 # Coordinates in 1280 × 720 logical pixels. Title and subtitle are separate.
@@ -54,6 +55,8 @@ def compose(page):
         nodes=elements[-len(blocks):]
         page=dict(page,links=[{'from':a['id'],'to':b['id'],'label':block.get('output','')}
                               for a,b,block in zip(nodes,nodes[1:],blocks)])
+    if not cover and not page.get('locked'):
+        elements=[part for e in elements for part in expand(e,key)]
     return {**{k:v for k,v in page.items() if k not in ['title','subtitle','blocks']},
             'cover':cover,'elements':elements}
 

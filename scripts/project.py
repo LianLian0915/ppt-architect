@@ -126,7 +126,7 @@ def fingerprint(deck):
     for f in [MASTER/'master.pptx', MASTER/'bg-1.png', MASTER/'bg-2.png',
               EDITOR/'index.html', EDITOR/'editor.js', EDITOR/'features.js', EDITOR/'presentation.js', Path(__file__).with_name('narrative.py'), Path(__file__).with_name('export_pptx.py'), Path(__file__).with_name('rewrite.py')]:
         h.update(f.read_bytes())
-    for script in ('visual.py','equations.py','storyline.py','planning.py','motion.py','consistency.py','extract_template.py'):
+    for script in ('cards.py','visual.py','equations.py','storyline.py','planning.py','motion.py','consistency.py','extract_template.py'):
         h.update(Path(__file__).with_name(script).read_bytes())
     return h.hexdigest()
 
@@ -211,6 +211,8 @@ def inspect_content(path):
     if 'planning' in deck:
         save(path.parent/'argument-map.json',deck['planning']['nodes'])
     print(dump(critique['planning']))
+    if critique['coverage']:
+        print('图解覆盖',dump(critique['coverage']))
     for issue in critique['issues']:
         print(issue['page'],issue['code'],issue['message'])
     return critique

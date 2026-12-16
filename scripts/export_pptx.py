@@ -64,6 +64,21 @@ def label(frame,e,t):
         r.font.color.rgb = rgb(e.get('color',t['primary'] if role=='title' else t['text']))
 
 
+GEOMETRIES = {
+    'square':MSO_SHAPE.RECTANGLE, 'round':MSO_SHAPE.ROUNDED_RECTANGLE,
+    'pill':MSO_SHAPE.ROUNDED_RECTANGLE, 'diagonal':MSO_SHAPE.ROUND_2_DIAG_RECTANGLE,
+    'snip':MSO_SHAPE.SNIP_1_RECTANGLE,
+}
+
+
+def table_fill(style,row,t):
+    if not row:
+        return t['surface'] if style=='minimal' else t['primary']
+    if style=='classic':
+        return t['surface']
+    return '#FFFFFF' if style=='minimal' or row%2 else t['surface']
+
+
 def draw(slide,e,t,sx,sy):
     if e['type']=='formula':
         e=bounds(e,formula(e['omml']))
@@ -133,13 +148,37 @@ def draw(slide,e,t,sx,sy):
                     paint(series.points[k].format,e.get('highlight','#D34F23'))
     elif kind=='table':
         rows = e['rows']
+        style=e.get('tableStyle','classic')
+        if style=='soft':
+            pad=round(min(w,h)*.035)
+            back=shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE,x,y,w,h)
+            back.name='bg_'+e['id']
+            back.adjustments[0]=.07
+            back.line.fill.background()
+            paint(back,t['surface'])
+            x,y,w,h=x+pad,y+pad,w-2*pad,h-2*pad
         obj = shapes.add_table(len(rows),len(rows[0]),x,y,w,h)
         for i,row in enumerate(rows):
             for j,value in enumerate(row):
                 cell = obj.table.cell(i,j)
+                cell.vertical_anchor=MSO_ANCHOR.MIDDLE
                 cell.margin_bottom = cell.margin_top = cell.margin_left = cell.margin_right = 0
-                paint(cell,t['surface'] if i else t['primary'])
-                label(cell.text_frame,dict(e,text=str(value),align='center',color=t['text'] if i else '#FFFFFF'),t)
+                paint(cell,table_fill(style,i,t))
+                if style!='classic':
+                    props=cell._tc.get_or_add_tcPr()
+                    for side in ('B','T','R','L'):
+                        border=OxmlElement('a:ln'+side)
+                        if side=='B' and style=='minimal':
+                            border.set('w','10000')
+                            border.append(OxmlElement('a:solidFill'))
+                            color=OxmlElement('a:srgbClr')
+                            color.set('val','CED9EB')
+                            border[0].append(color)
+                        else:
+                            border.append(OxmlElement('a:noFill'))
+                        props.insert(0,border)
+                ink=t['text'] if i else (t['primary'] if style=='minimal' else '#FFFFFF')
+                label(cell.text_frame,dict(e,text=str(value),align='center',color=ink,bold=not i),t)
     elif kind=='arrow':
         obj = shapes.add_connector(MSO_CONNECTOR.STRAIGHT,x,y+h//2,x+w,y+h//2)
         obj.line.color.rgb = rgb(e.get('color',t['primary']))
@@ -149,8 +188,11 @@ def draw(slide,e,t,sx,sy):
         obj.line._get_or_add_ln().append(tip)
     else:
         if kind in ('rect','ellipse','video'):
-            shape = MSO_SHAPE.OVAL if kind=='ellipse' else MSO_SHAPE.RECTANGLE
+            geometry=e.get('geometry','square')
+            shape = MSO_SHAPE.OVAL if kind=='ellipse' else GEOMETRIES[geometry]
             obj = shapes.add_shape(shape,x,y,w,h)
+            if kind=='rect' and geometry in ('round','pill'):
+                obj.adjustments[0]=.5 if geometry=='pill' else min(.18,16/min(e['w'],e['h']))
             paint(obj,e.get('fill',t['surface']))
             obj.line.fill.background()
         else:
@@ -217,11 +259,18 @@ def export(path):
             if e.get('font'):
                 allowed.add(e['font'])
             shape_ids[e['id']]=draw(slide,e,t,prs.slide_width/1280,prs.slide_height/720)
+        native={obj.shape_id:obj for obj in slide.shapes}
+        types={e['id']:e['type'] for e in s['elements']}
         for i,(points,link,box) in enumerate(links_for(s)):
             for j,(a,b) in enumerate(zip(points,points[1:])):
                 edge=slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT,
                     *[round(v*dim/size) for v,dim,size in zip((*a,*b),[prs.slide_width,prs.slide_height]*2,[1280,720]*2)])
                 edge.name=f'connector_{i}_{j}'
+                if len(points)==2 and all(types[link[k]]=='rect' for k in ('from','to')):
+                    start,end=((3,1) if b[0]>a[0] else (1,3)) if a[1]==b[1] else (
+                        (2,0) if b[1]>a[1] else (0,2))
+                    edge.begin_connect(native[shape_ids[link['from']]],start)
+                    edge.end_connect(native[shape_ids[link['to']]],end)
                 edge.line.color.rgb=rgb(link.get('color',t['primary']))
                 edge.line.width=Pt(2.4)
                 if j==len(points)-2:
