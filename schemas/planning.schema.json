@@ -3,6 +3,21 @@
   "additionalProperties": false,
   "required": ["mode", "audience", "decision", "selected", "nodes", "ideas"],
   "properties": {
+    "arc": {
+      "type":"object", "required":["pattern","beats"], "additionalProperties":false,
+      "properties":{
+        "pattern":{"enum":["总分总","起承转合"]},
+        "beats":{"type":"array","minItems":1,"items":{
+          "type":"object","required":["stage","node","anchor"],"additionalProperties":false,
+          "properties":{
+            "stage":{"enum":["总起","分述","总结","起","承","转","合"]},
+            "node":{"type":"string","pattern":"\\S"},
+            "anchor":{"type":"string","pattern":"\\S"},
+            "bridge":{"type":"string","pattern":"\\S"}
+          }
+        }}
+      }
+    },
     "mode": {"enum": ["active", "faithful", "research"]},
     "audience": {"type": "string", "pattern": "\\S"},
     "decision": {"type": "string", "pattern": "\\S"},

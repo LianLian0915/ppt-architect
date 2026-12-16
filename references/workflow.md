@@ -13,6 +13,12 @@
 
 单一规划稿迁移模板时保留规划，合并含规划的多份稿件后需根据新目标重建 planning。旧项目可继续原流程。使用 layouts.py 或从历史母版新建时自动设置 planningRequired。手写新 deck.json 也应设为 true。无审阅或摘要过期时仍可生成诊断预览，但不能批准交付。
 
+## 整稿复核与偏好
+
+从 story.json 初始化时，audit 与 layouts.py 使用同一份 preferences/default.json。省略主题时采用华沿经典，未指定的图片和图表分别补 fit=contain 与 labels=true。既有动画和显式配置保留。新稿默认不添加动画。其他设计偏好写入 designHints 供助手编排。可覆盖 maxNarrativeLinesPerBox、fit、labels 等字段。浏览器导入偏好只切换主题和逐页样式，数值标签可在图表属性单独切换。直接手写 deck.json 时按同样偏好编排。
+
+打开“内容审阅”中的“连读标题与主线”，检查各页的角色与过渡。旧规划稿若提示 arcMissing，先按 [策划规范](planning.md) 补全主线并重审。流程图、标题和结尾要表达同一判断。审阅记录、反馈和源路径不放进正式稿。
+
 ## 选型和预览
 
 1. 内容确认后将封面、原理、案例三页放在选型用 JSON 前三页，运行 python scripts/project.py samples slides/job/sample-input.json。发送 samples/vNNN/index.html，说明点击样张放大，下载偏好只代表选型。按主题编排不同的图文比例、视觉重心和对齐方式，元素可参考 tests/demo.json 的 variants 定义各主题位置和样式。已指定模板时省略。

@@ -12,6 +12,8 @@ with sync_playwright() as pw:
     page.goto(Path(sys.argv[1]).resolve().as_uri())
     page.set_default_timeout(3000)
     page.get_by_text('内容审阅 · 已记录审阅').click()
+    page.get_by_text('连读标题与主线 · 起承转合').click()
+    page.get_by_text('样本只能提示排查方向').wait_for()
     page.get_by_text('论证图 · 前提').click()
     page.get_by_text('Q + C + A → D').wait_for()
     page.get_by_text('证据与反证').click()

@@ -101,7 +101,11 @@ function planningPanel(center){
     return box;
   }
   if(plan)node(panel,'p',plan.audience+' · '+plan.decision);
-  const story=section('连读标题与主线');
+  const story=section('连读标题与主线'+(plan?.arc?' · '+plan.arc.pattern:''));
+  for(const beat of plan?.arc?.beats||[]){
+    const n=plan.nodes.find(item=>item.id===beat.node);
+    if(n)line(story,n.page,[beat.stage,beat.bridge,n.text].filter(Boolean).join(' · '));
+  }
   for(const route of plan?.routes||[])
     node(story,'p',(plan.selected===route.id?'✓ ':'')+route.thesis+' · '+route.path+' · 缺口 '+route.gap);
   for(const item of outline)line(story,item.page,item.title+'　'+item.transition);

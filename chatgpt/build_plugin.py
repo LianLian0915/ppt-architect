@@ -15,6 +15,7 @@ MANIFEST_SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json'
 RESOURCES = (
     'assets/workflow.png',
     'scripts/planning.py',
+    'scripts/storyline.py',
     'references/planning.md',
     'schemas/planning.schema.json',
     'tests/planning-story.json',

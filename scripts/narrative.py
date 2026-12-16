@@ -1,5 +1,6 @@
 """Review the actual content, separately from geometry and style."""
 import re
+from storyline import check_copy
 from planning import audit, scope_warning
 from collections import Counter
 
@@ -16,6 +17,9 @@ def review(deck):
         pid = page['id']
         def warn(code,message):
             issues.append(dict(page=pid,code=code,message=message))
+        if not deck.get('source') and not page.get('locked') and (
+                deck.get('planningRequired') or deck.get('planning') or deck.get('editorialReview')=='strict'):
+            check_copy(page,warn)
         outline.append(dict(page=pid,title=title,claim=page.get('claim',''),
                             evidence=page.get('evidence',''),transition=page.get('transition','')))
         if page.get('cover') or deck.get('source') or page.get('layout') in ['T02','T18']:
@@ -42,7 +46,7 @@ def review(deck):
             warn('evidence','注明可定位的来源和口径，证据不足时改写为待验证问题')
         charts = [e for e in els if e['type']=='chart']
         if not charts and not any(e['type'] in ('image','video','table','formula') for e in els) and not page.get('links'):
-            if len(body.strip())<34:
+            if not body.strip() or (len(body.strip())<34 and not deck.get('planning')):
                 warn('thin','补充实际机制、观察或约束，也可并入上下页')
             if len(re.findall(r'\d+(?:\.\d+)?(?:%|ms|次|秒|件|个)',body))>=3:
                 warn('buried','多组数字埋在正文中，检查是否可按同一口径绘制原生图表')

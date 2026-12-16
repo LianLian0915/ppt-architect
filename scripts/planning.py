@@ -6,6 +6,7 @@ from graphlib import TopologicalSorter, CycleError
 from pathlib import Path
 
 import jsonschema
+from storyline import check_arc
 
 WEIGHTS = {
     'logic': dict(thesis=15, continuity=15, support=20, fit=15, rigor=15, completeness=10, action=10),
@@ -71,6 +72,7 @@ def audit(deck, issues):
     nodes = {n['id']: n for n in plan['nodes']}
     if len(nodes) != len(plan['nodes']):
         flag('duplicateNode', '论证节点 ID 重复')
+    check_arc(plan, pages, nodes, flag)
     graph = {k: n.get('needs', []) for k, n in nodes.items()}
     users = {k: set() for k in nodes}
     for key, deps in graph.items():
