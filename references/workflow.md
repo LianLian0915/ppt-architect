@@ -19,6 +19,10 @@
 
 打开“内容审阅”中的“连读标题与主线”，检查各页的角色与过渡。旧规划稿若提示 arcMissing，先按 [策划规范](planning.md) 补全主线并重审。流程图、标题和结尾要表达同一判断。审阅记录、反馈和源路径不放进正式稿。
 
+## 难点图解
+
+按 [图解规范](visual_explanation.md) 从材料提炼视觉关系。在 story.json 中可以混用传统布局页和 visual 页，用同一个 audit 和 layouts.py 命令。可将 tests/visual-story.json 复制到独立目录体验两页案例。
+
 ## 选型和预览
 
 1. 内容确认后将封面、原理、案例三页放在选型用 JSON 前三页，运行 python scripts/project.py samples slides/job/sample-input.json。发送 samples/vNNN/index.html，说明点击样张放大，下载偏好只代表选型。按主题编排不同的图文比例、视觉重心和对齐方式，元素可参考 tests/demo.json 的 variants 定义各主题位置和样式。已指定模板时省略。

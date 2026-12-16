@@ -11,6 +11,7 @@
       "type":"object","required":["id","elements"],
       "properties":{
         "id":{"type":"string","minLength":1},"theme":{"$ref":"#/definitions/theme"},
+        "needsVisual":{"type":"boolean"},
         "locked":{"type":"boolean"},"notes":{"type":"string"},"cover":{"type":"boolean"},
         "background":{"type":"string","pattern":"^#[a-fA-F0-9]{6}$"},
         "masterLayout":{"type":"integer","minimum":0},

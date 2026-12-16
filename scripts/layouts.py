@@ -26,6 +26,9 @@ SLOTS = {
 
 
 def compose(page):
+    if 'visual' in page:
+        from visual import compose_visual
+        return compose_visual(page)
     key=page['layout']
     slots=SLOTS[key]
     blocks=page['blocks']

@@ -126,7 +126,7 @@ def fingerprint(deck):
     for f in [MASTER/'master.pptx', MASTER/'bg-1.png', MASTER/'bg-2.png',
               EDITOR/'index.html', EDITOR/'editor.js', EDITOR/'features.js', EDITOR/'presentation.js', Path(__file__).with_name('narrative.py'), Path(__file__).with_name('export_pptx.py'), Path(__file__).with_name('rewrite.py')]:
         h.update(f.read_bytes())
-    for script in ('storyline.py','planning.py','motion.py','consistency.py','extract_template.py'):
+    for script in ('visual.py','equations.py','storyline.py','planning.py','motion.py','consistency.py','extract_template.py'):
         h.update(Path(__file__).with_name(script).read_bytes())
     return h.hexdigest()
 
@@ -203,7 +203,7 @@ def inspect_content(path):
     from planning import visible
     from layouts import prepare
     deck = read(path)
-    if any('blocks' in s for s in deck['slides']):
+    if any('blocks' in s or 'visual' in s for s in deck['slides']):
         deck = prepare(deck)
     critique = review(validate(deck,path.parent))
     save(path.parent/'content-review.json',critique)

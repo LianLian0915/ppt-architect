@@ -1,0 +1,245 @@
+{
+  "theme": "huayan-classic",
+  "slides": [
+    {
+      "id": "allocation",
+      "title": "从每批 10 件增至 20 件，单件成本从 70 元降至 40 元",
+      "subtitle": "教学算例。每批固定成本为 600 元，每件另需材料费 10 元。",
+      "claim": "批量从 10 件增至 20 件，单件总成本从 70 元降至 40 元。",
+      "evidence": "教学假设，每件总成本等于材料费加每批固定成本除以件数。",
+      "visual": {
+        "kind": "chart",
+        "main": {
+          "unit": "元 / 件",
+          "kind": "bar",
+          "highlights": [
+            1
+          ],
+          "rows": [
+            [
+              "批量",
+              "单件总成本"
+            ],
+            [
+              "10 件",
+              70
+            ],
+            [
+              "20 件",
+              40
+            ],
+            [
+              "30 件",
+              30
+            ],
+            [
+              "60 件",
+              20
+            ]
+          ]
+        },
+        "formula": {
+          "text": "C = 10 + 600 / n",
+          "omml": "<m:oMath xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\"><m:r><m:t>C = 10 + </m:t></m:r><m:f><m:num><m:r><m:t>600</m:t></m:r></m:num><m:den><m:r><m:t>n</m:t></m:r></m:den></m:f></m:oMath>"
+        },
+        "meaning": "n 是每批件数，C 是单件总成本。\n每件材料费始终是 10 元。",
+        "takeaway": "每件节省 30 元\n全部来自固定成本分摊"
+      }
+    },
+    {
+      "id": "batch",
+      "title": "批量越大，第一件等得越久",
+      "subtitle": "每分钟到达一件，满批后开始加工。原来每批 10 件，首件等 9 分钟。",
+      "claim": "从 10 件一批改为 20 件一批，第一件多等 10 分钟。",
+      "evidence": "教学算例，首件到达后还需等待其余 19 件，每件间隔 1 分钟。",
+      "transition": "固定成本可以摊薄，但增大批量也会延长等待。",
+      "notes": "采用按批加工时，第一件到达并不会立即触发加工。假设每分钟到达一件，首件必须等到剩余十九件全部到齐才能开始加工。若批量由十件提高至二十件，首件的等待时间就从九分钟增至十九分钟。因此还需结合交期判断是否值得扩大批量。",
+      "visual": {
+        "kind": "process",
+        "focus": 1,
+        "steps": [
+          {
+            "name": "首件到达",
+            "detail": "第 0 分钟",
+            "output": "开始等待"
+          },
+          {
+            "name": "等待其余 19 件",
+            "detail": "每分钟到达 1 件",
+            "output": "凑齐整批"
+          },
+          {
+            "name": "20 件一起加工",
+            "detail": "第 19 分钟开始"
+          }
+        ],
+        "takeaway": "每件节省 30 元，代价是首件多等 10 分钟"
+      }
+    }
+  ],
+  "planning": {
+    "mode": "active",
+    "audience": "排产负责人",
+    "decision": "是否扩大批量",
+    "selected": "成本与等待",
+    "fixedReason": "演示固定批量下的成本与等待取舍",
+    "ideas": [
+      {
+        "idea": "设置最长等待时间",
+        "rationale": "到达间隔可能波动",
+        "test": "按真实到达时间回放，比较等待和成本"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "Q",
+        "page": "allocation",
+        "type": "question",
+        "text": "每批增至 20 件的代价是什么？",
+        "needs": []
+      },
+      {
+        "id": "E1",
+        "page": "allocation",
+        "type": "evidence",
+        "text": "固定成本由每件 60 元降至 30 元",
+        "needs": [],
+        "kind": "computed",
+        "source": "教学假设，每批 600 元",
+        "formula": "600/10 - 600/20 = 30"
+      },
+      {
+        "id": "C1",
+        "page": "allocation",
+        "type": "claim",
+        "text": "每件节省 30 元",
+        "needs": [
+          "E1"
+        ]
+      },
+      {
+        "id": "E2",
+        "page": "batch",
+        "type": "evidence",
+        "text": "首件等待时间从 9 分钟增至 19 分钟",
+        "needs": [],
+        "kind": "computed",
+        "source": "教学假设，每分钟一件，满批开始",
+        "formula": "(20-1)-(10-1)=10"
+      },
+      {
+        "id": "C2",
+        "page": "batch",
+        "type": "claim",
+        "text": "首件多等 10 分钟",
+        "needs": [
+          "E2"
+        ]
+      },
+      {
+        "id": "D",
+        "page": "batch",
+        "type": "conclusion",
+        "text": "扩大批量以更长等待换取更低单件成本",
+        "needs": [
+          "Q",
+          "C1",
+          "C2"
+        ]
+      }
+    ],
+    "review": {
+      "digest": "6686355e3f14a8fbc40d867e4bd68bb26919cc72eee2d62cb167402c51d65a53",
+      "roles": [
+        "财务",
+        "生产"
+      ],
+      "reader": "self",
+      "findings": [
+        {
+          "role": "财务",
+          "page": "allocation",
+          "concern": "总成本是否也减半？",
+          "rationale": "材料成本不变",
+          "fix": "区分固定分摊和总成本",
+          "uncertainty": "仅适用于算例",
+          "status": "resolved"
+        },
+        {
+          "role": "生产",
+          "page": "batch",
+          "concern": "到达间隔是否稳定？",
+          "rationale": "只给出恒定间隔",
+          "fix": "限定每分钟一件",
+          "uncertainty": "未模拟波动",
+          "status": "disclosed"
+        }
+      ],
+      "answers": {
+        "message": "批量增大能省钱但延长等待",
+        "why": "固定成本分摊给更多件",
+        "solution": "比较两种批量",
+        "evidence": "70 元降至 40 元，首件多等 10 分钟",
+        "uncertainty": "到达间隔恒定",
+        "next": "需核对交期",
+        "decision": "权衡是否扩大批量"
+      },
+      "logic": {
+        "thesis": {
+          "points": 90,
+          "reason": "两页共用批量变量"
+        },
+        "continuity": {
+          "points": 90,
+          "reason": "先算每件节约，再核对首件等待"
+        },
+        "support": {
+          "points": 90,
+          "reason": "成本与时间均可复算"
+        },
+        "fit": {
+          "points": 80,
+          "reason": "未设交期上限"
+        },
+        "rigor": {
+          "points": 80,
+          "reason": "限定到达节奏"
+        },
+        "completeness": {
+          "points": 75,
+          "reason": "不含库存成本"
+        },
+        "action": {
+          "points": 70,
+          "reason": "还需结合交期"
+        }
+      },
+      "insight": {
+        "problem": {
+          "points": 90,
+          "reason": "呈现批量的双重影响"
+        },
+        "value": {
+          "points": 85,
+          "reason": "量化成本与等待"
+        },
+        "alternatives": {
+          "points": 75,
+          "reason": "仅比较两种策略"
+        },
+        "integration": {
+          "points": 85,
+          "reason": "成本曲线与流程相互补充"
+        },
+        "feasibility": {
+          "points": 75,
+          "reason": "尚无现场样本"
+        },
+        "audience": {
+          "points": 85,
+          "reason": "给出明确取舍"
+        }
+      }
+    }
+  }
+}

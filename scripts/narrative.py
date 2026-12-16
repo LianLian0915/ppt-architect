@@ -1,5 +1,6 @@
 """Review the actual content, separately from geometry and style."""
 import re
+from visual import review_visual
 from storyline import check_copy
 from planning import audit, scope_warning
 from collections import Counter
@@ -26,6 +27,9 @@ def review(deck):
             if not deck.get('source') and '待填写' in title+body:
                 warn('placeholder','请填写模板槽位')
             continue
+        if (deck.get('planningRequired') or deck.get('planning') or page.get('needsVisual') or deck.get('editorialReview')=='strict') and not (
+                page.get('locked') or (deck.get('planning') or {}).get('mode')=='faithful'):
+            review_visual(page,warn)
         warning = scope_warning(title+' '+page.get('claim',''), page.get('evidence','')+' '+body)
         if warning:
             warn('scopeJump', warning)
