@@ -109,7 +109,19 @@ function picture(parent,s,t,live=false){
     if(e.type==='ellipse')n.style.borderRadius='50%';
     if(e.type==='image')imageView(n,e);
     else if(e.type==='formula'){
-      try{n.append(mathView(e.omml))}catch(err){n.textContent=e.text+'（仅说明文字）'}
+      try{
+        const math=mathView(e.omml);
+        Object.assign(math.style,{fontFamily:'"'+t.math+'", "STIX Two Math", math, serif',
+          fontSize:(e.size||36)+'px',whiteSpace:'nowrap',width:'max-content',flexShrink:0});
+        n.style.alignItems=({left:'flex-start',right:'flex-end'})[e.align]||'center';
+        n.append(math);
+        requestAnimationFrame(()=>{
+          if(!math.isConnected)return;
+          const ratio=Math.min(1,e.w/Math.max(1,math.scrollWidth),e.h/Math.max(1,math.scrollHeight));
+          if(ratio<1)math.style.fontSize=((e.size||36)*ratio)+'px';
+          if((e.size||36)*ratio<26)n.title='公式显示偏小，建议放大或拆分';
+        });
+      }catch(err){n.textContent=e.text+'（仅说明文字）'}
     }else if(e.type==='video'&&e.src){
       const v=node(n,'video');v.poster=e.poster||'';v.src=e.src;v.controls=true;v.preload='none';
       Object.assign(v.style,{width:'100%',height:'100%',objectFit:'contain'});
@@ -351,7 +363,7 @@ function render(){
   const status=node(center,'div',theme(s).name+'　·　'+(s.locked?'页面已锁定':'编辑后下载 JSON，再生成完整预览确认'));status.id='status';
   reportPanel(center,nav,s);
   planningPanel(center);
-  if(s.elements.some(e=>e.type==='formula'))node(center,'p','浏览器支持常用数学结构。请核对正式稿字体与对齐。');
+  if(s.elements.some(e=>e.type==='formula'))node(center,'p','请核对公式的分数线、上下标与单位。浏览器和办公软件的数学字体可能不同。');
   if(!deck.source)node(center,'h3','演讲备注');if(!deck.source)area(center,s.notes||'',v=>edit(()=>s.notes=v)).disabled=!!s.locked;
   if(!modifiedSinceReview)for(const issue of payload.critique.issues.filter(a=>a.page===s.id))
     node(center,'p','内容复核 · '+issue.message);

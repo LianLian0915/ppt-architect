@@ -15,6 +15,7 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Pt
 
+from equations import bounds,styled
 from narrative import links_for,review
 from project import digest, MASTER, check, formula, project_themes, save, read
 from consistency import score
@@ -46,7 +47,11 @@ def label(frame,e,t):
         p.alignment = getattr(PP_ALIGN,e.get('align','left').upper())
         if e['type']=='formula':
             obj = etree.SubElement(p._p,'{http://schemas.microsoft.com/office/drawing/2010/main}m')
-            obj.append(formula(e['omml']))
+            frame.word_wrap=False
+            p.font.name=t['math']
+            p.font.size=Pt(size*.75)
+            p.font.color.rgb=rgb(e.get('color',t['text']))
+            obj.append(styled(formula(e['omml']),size,t['math'],e.get('color',t['text'])))
             break
         r = p.add_run()
         r.text = line
@@ -60,6 +65,8 @@ def label(frame,e,t):
 
 
 def draw(slide,e,t,sx,sy):
+    if e['type']=='formula':
+        e=bounds(e,formula(e['omml']))
     x,y,w,h = [round(e[k]*s) for k,s in zip('xywh',(sx,sy,sx,sy))]
     shapes = slide.shapes
     kind = e['type']

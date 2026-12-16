@@ -51,8 +51,33 @@ function mathView(xml){
     const kids=[...n.children].filter(k=>!k.localName.endsWith('Pr'));
     const part=key=>kids.find(k=>k.localName===key);
     const child=k=>convert(part(k));
+    const option=(key,fallback)=>partProp()?.getElementsByTagNameNS(root.namespaceURI,key)[0]?.getAttributeNS(root.namespaceURI,'val')??fallback;
+    function partProp(){return [...n.children].find(k=>k.localName===n.localName+'Pr')}
     switch(n.localName){
-      case 't':return m('mtext',n.textContent);
+      case 't':{
+        const tokens=n.textContent.match(/[0-9]+(?:\.[0-9]+)?|[A-Za-z]+|\s+|./gu)||[];
+        return m('mrow',...tokens.map(v=>{
+          if(/^\d/.test(v))return m('mn',v);
+          if(/^[a-zA-Zα-ωΑ-Ω]$/u.test(v))return m('mi',v);
+          if(/^[+\-=×÷≤≥≈<>−±·∈∂∞,()\[\]]$/.test(v))return m('mo',v==='-'?'−':v);
+          return m('mtext',v);
+        }));
+      }
+      case 'nary':{
+        const op=m('mo',option('chr','∫'));
+        const low=part('sub')?.textContent&&option('subHide','0')!=='1';
+        const high=part('sup')?.textContent&&option('supHide','0')!=='1';
+        const limits=option('limLoc','undOvr')==='undOvr';
+        const expr=low&&high?m(limits?'munderover':'msubsup',op,child('sub'),child('sup')):
+          low?m(limits?'munder':'msub',op,child('sub')):high?m(limits?'mover':'msup',op,child('sup')):op;
+        return m('mrow',expr,child('e'));
+      }
+      case 'acc':return m('mover',child('e'),m('mo',option('chr','̂')));
+      case 'bar':return m(option('pos','top')==='bot'?'munder':'mover',child('e'),m('mo','¯'));
+      case 'eqArr':return m('mtable',...kids.map(k=>m('mtr',m('mtd',convert(k)))));
+      case 'limLow':return m('munder',child('e'),child('lim'));
+      case 'limUpp':return m('mover',child('e'),child('lim'));
+      case 'func':case 'fName':case 'lim':return m('mrow',...kids.map(convert));
       case 'f':return m('mfrac',child('num'),child('den'));
       case 'rad':return part('deg')?.textContent?m('mroot',child('e'),child('deg')):m('msqrt',child('e'));
       case 'sSub':return m('msub',child('e'),child('sub'));
@@ -69,9 +94,13 @@ function mathView(xml){
       default:throw Error('暂不支持 '+n.localName);
     }
   }
-  return m('math',convert(root));
+  const math=m('math',convert(root));
+  math.setAttribute('display','block');
+  return math;
 }
 function formulaEditor(p,e){
+  field('公式字号',e.size||36,v=>edit(()=>e.size=Math.max(6,Math.min(200,+v||36))),'number');
+  field('公式颜色',e.color||theme(current()).text,v=>edit(()=>e.color=v),'color');
   node(p,'small','编辑公式文字或展开 OMML 修改结构');
   try{
     mathView(e.omml);
