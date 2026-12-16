@@ -100,6 +100,15 @@ function planningPanel(center){
     node(box,'summary',title);
     return box;
   }
+  const coverage=payload.critique.coverage;
+  if(coverage?.pages>=4){
+    const c=coverage, box=section('配图覆盖 · 正文 '+c.pages+' 页');
+    node(box,'p','图解页 '+c.visuals.length+' / 建议 '+c.visualGoal+'　其中独立配图 '+c.images.length+' / 建议 '+c.imageGoal);
+    if(c.visuals.length<c.visualGoal||c.images.length<c.imageGoal){
+      node(box,'p','优先补充有助理解的场景、结构或对照图。以下为待检查页，保留必要的数据表。');
+      for(const id of c.candidates)line(box,id,outline.find(o=>o.page===id)?.title||id);
+    }
+  }
   if(plan)node(panel,'p',plan.audience+' · '+plan.decision);
   const story=section('连读标题与主线'+(plan?.arc?' · '+plan.arc.pattern:''));
   for(const beat of plan?.arc?.beats||[]){

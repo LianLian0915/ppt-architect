@@ -2,6 +2,7 @@
 import re
 from lxml import etree
 from equations import bounds
+from cards import framework
 
 
 def compose_visual(page):
@@ -20,7 +21,21 @@ def compose_visual(page):
     if page.get('subtitle'):
         add('subtitle',63,96,1154,46,role='subtitle',text=page['subtitle'])
     kind=v['kind']
-    if kind=='process':
+    if kind=='gallery':
+        pictures=v['pictures']
+        if len(pictures) not in (2,3) or any(not p.get('src') or not p.get('caption') for p in pictures):
+            raise ValueError('对照图需要两到三张独立图片，每张需提供 src 和 caption')
+        gap=24
+        width=(1154-gap*(len(pictures)-1))//len(pictures)
+        for i,pic in enumerate(pictures):
+            x=63+i*(width+gap)
+            add(f'picture{i+1}',x,158,width,306,type='image',src=pic['src'],fit=pic.get('fit','contain'))
+            add(f'caption{i+1}',x,474,width,62,text=pic['caption'],size=22,align='center',bold=True)
+        add('takeaway',63,548,1154,88,text=v['takeaway'],size=28,align='center',bold=True,color='#102F83')
+    elif kind=='framework':
+        framework(v,elements,slide)
+        add('takeaway',63,530,1154,88,text=v['takeaway'],size=28,align='center',bold=True,color='#102F83')
+    elif kind=='process':
         steps=v['steps']
         if not 2<=len(steps)<=4 or 'formula' in v or not 0<=v.get('focus',0)<len(steps):
             raise ValueError('流程主图需要 2–4 个步骤，公式请另配图表或示意图')
@@ -33,7 +48,7 @@ def compose_visual(page):
             x=63+i*(width+gap)
             key=f'step{i+1}'
             add(key,x,215,width,126,type='rect',role='node',text=step['name'],align='center',
-                size=27,bold=True,**({'fill':'#102F83','color':'#FFFFFF'} if i==v.get('focus',0) else {}))
+                geometry=step.get('geometry','pill'),size=27,bold=True,**({'fill':'#102F83','color':'#FFFFFF'} if i==v.get('focus',0) else {}))
             add(key+'-detail',x,352,width,100,text=step['detail'],size=21,align='center')
             if i:
                 slide['links'].append({'from':f'step{i}','to':key,'label':steps[i-1]['output'],
@@ -55,7 +70,7 @@ def compose_visual(page):
         add('takeaway',798,470 if 'formula' in v else 365,415,137,text=v['takeaway'],
             size=28,color='#102F83',bold=True)
     else:
-        raise ValueError('visual.kind 应为 process、chart 或 image')
+        raise ValueError('visual.kind 应为 gallery、framework、process、chart 或 image')
     return slide
 
 
@@ -76,6 +91,8 @@ def review_visual(page,warn):
     visuals=[e for e in elements if e['type'] in ('chart','image','table') or
              (e['type']=='video' and e.get('poster'))]
     prominent=any(e['w']>=540 and e['h']>=270 for e in visuals)
+    if len([e for e in visuals if e['type']=='image' and e['w']>=340 and e['h']>=240])>=2:
+        prominent=True
     linked={link[k] for link in page.get('links',[]) for k in ('from','to')}
     nodes=[e for e in elements if e['id'] in linked]
     if len(nodes)>=2:
@@ -87,3 +104,32 @@ def review_visual(page,warn):
         warn('denseCopy','提炼一句可见结论，把长段落转成图中的关系、标注和讲稿。')
     if formulas and not any(text.strip() for text in prose):
         warn('mathMeaning','补一句通俗解释，点明变量变化带来的实际影响')
+
+
+def coverage(deck):
+    """Count substantial illustrations separately from editable charts and diagrams."""
+    import math
+    hints=deck.get('designHints',{})
+    if deck.get('source') or (deck.get('planning') or {}).get('mode')=='faithful':
+        return None
+    content=[p for p in deck['slides'] if not p.get('cover') and p.get('layout') not in ('T02','T18')]
+    images=[]
+    visuals=[]
+    candidates=[]
+    for p in content:
+        els=p['elements']
+        def large(e):
+            return e['w']*e['h']>=1280*720*.1 and min(e['w'],e['h'])>=140
+        image=any(e['type']=='image' and e.get('src') and large(e) for e in els)
+        diagram=bool(p.get('links'))
+        chart=any(e['type']=='chart' and large(e) for e in els)
+        if image:
+            images.append(p['id'])
+        if image or chart or diagram:
+            visuals.append(p['id'])
+        if not (image or chart or diagram or p.get('locked')):
+            candidates.append(p['id'])
+    n=len(content)
+    return dict(pages=n,images=images,visuals=visuals,candidates=candidates,
+                imageGoal=math.ceil(n*hints.get('targetImageShare',.3)) if n>=4 else 0,
+                visualGoal=math.ceil(n*hints.get('targetVisualShare',.7)) if n>=4 else 0)

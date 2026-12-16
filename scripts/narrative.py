@@ -1,6 +1,6 @@
 """Review the actual content, separately from geometry and style."""
 import re
-from visual import review_visual
+from visual import review_visual,coverage
 from storyline import check_copy
 from planning import audit, scope_warning
 from collections import Counter
@@ -76,9 +76,11 @@ def review(deck):
                         if min(u,a)<right and max(u,a)>x and min(v,b)<bottom and max(v,b)>y:
                             warn('crossing','连线穿过 '+e['id']+'，调整节点或路径')
                             break
-        if intent in ('architecture','process','tree') or page.get('layout') in ('T08','T11') or re.search('系统架构|数据流|技术路线|处理流程',title):
+        if intent in ('architecture','framework','process','tree') or page.get('layout') in ('T08','T11') or re.search('系统架构|架构图|框架图|技术框架|架构设计|总体架构|系统框架|数据流|技术路线|处理流程',title):
             links=page.get('links',[])
-            nodes={e['id'] for e in els if e.get('role')=='node' or e['type']=='rect'}
+            nodes={e['id'] for e in els if e.get('role')=='node' or (e['type']=='rect' and e.get('role')!='item')}
+            if links and (intent in ('architecture','framework') or re.search('框架图|架构图',title)) and len(nodes)<2:
+                warn('flatFramework','把主要模块和文字拆成至少两个可独立编辑的节点，不要把框架压成整图')
             if not links:
                 warn('flow','缺少有向关系，明确输入、处理、输出或分支条件')
             else:
@@ -88,7 +90,7 @@ def review(deck):
                 if not any(a.get('label') for a in links):
                     warn('handoff','标明关键连线传递的数据、触发条件或反馈')
     planning = audit(deck, issues)
-    return dict(planning=planning,outline=outline,issues=issues,counts=dict(Counter(i['code'] for i in issues)))
+    return dict(planning=planning,coverage=coverage(deck),outline=outline,issues=issues,counts=dict(Counter(i['code'] for i in issues)))
 
 
 def route(a,b,link):
