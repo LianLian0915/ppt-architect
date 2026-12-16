@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PPT Architect — ChatGPT 桌面版本地 MCP 插件入口 (FastMCP Server v0.18.0)
+PPT Architect — ChatGPT 桌面版本地 MCP 插件入口 (FastMCP Server v0.19.0)
 在不修改核心 scripts/*.py 接口的前提下，将解构、QA 门禁与视觉预览封装为标准 MCP Tools 与 Resources。
 """
 import os
@@ -109,7 +109,7 @@ def planning_rules() -> str:
 
 @mcp.resource("ppt://rules/workflow")
 def get_workflow() -> str:
-    """获取 v0.18.0 分轮确认、项目保存与预览操作说明。"""
+    """获取 v0.19.0 分轮确认、项目保存与预览操作说明。"""
     with open(os.path.join(REFS_DIR, "workflow.md"), encoding="utf-8") as f:
         return f.read()
 
