@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "ppt-architect-review",
   "displayName": "PPT Architect",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "description": "策划演示主线、复核论证、预览并交付可编辑 PPTX，支持检查排版与字体。",
   "suggestedPrompts": ["打开 PPT Architect 审阅面板"]
 }

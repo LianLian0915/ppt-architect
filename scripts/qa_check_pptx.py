@@ -212,7 +212,7 @@ def check_pptx(pptx_path, expected_font=None, strict_visual=False):
     report = analyze_pptx(prs, expected_font, strict_visual)
     issues = report["issues"]
     fonts_found = report["fonts"]
-    print(f"=== PPTX QA 门禁检查报告 v0.19.0: {pptx_path} (共 {len(prs.slides)} 页) ===")
+    print(f"=== PPTX QA 门禁检查报告 v0.20.0: {pptx_path} (共 {len(prs.slides)} 页) ===")
     print(f"检测到的字体集合: {sorted(fonts_found) if fonts_found else ['(继承母版默认)']}")
     if report["warnings"] and not strict_visual:
         print(f"[WARN] 视觉密度建议 ({len(report['warnings'])} 项)：")

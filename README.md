@@ -1,8 +1,8 @@
-# PPT Architect 0.19.0
+# PPT Architect 0.20.0
 
 用多轮对话把工作材料、实验记录或旧 PPT 整理成一份能讲清判断和依据的演示稿。适用于技术评审、科研汇报、年度复盘和方案决策。支持 ChatGPT、Google Antigravity 和 Codex。
 
-**[下载 ChatGPT 插件](https://github.com/LianLian0915/ppt-architect/releases/download/v0.19.0/ppt-architect-chatgpt.zip)** · **[下载 Antigravity / Codex 技能包](https://github.com/LianLian0915/ppt-architect/releases/download/v0.19.0/ppt-architect-antigravity.zip)** · [版本说明与校验文件](https://github.com/LianLian0915/ppt-architect/releases/tag/v0.19.0)
+**[下载 ChatGPT 插件](https://github.com/LianLian0915/ppt-architect/releases/download/v0.20.0/ppt-architect-chatgpt.zip)** · **[下载 Antigravity / Codex 技能包](https://github.com/LianLian0915/ppt-architect/releases/download/v0.20.0/ppt-architect-antigravity.zip)** · [版本说明与校验文件](https://github.com/LianLian0915/ppt-architect/releases/tag/v0.20.0)
 
 ## 一份 PPT 怎样完成
 
@@ -19,6 +19,12 @@
 在预览里展开「内容审阅 → 连读标题与主线」，可以检查各页为何出现，以及它们如何支撑结论。新规划稿从三页起检查主线覆盖、页序、标题、承接和首尾回应。忠实整理和局改保留指定结构。旧规划稿若缺少主线，按[策划指南](references/planning.md)补充后重新审阅。
 
 默认采用[华沿经典与图表优先的排版偏好](preferences/default.json)，完整显示图片、突出关键数值、关闭动效，说明文字尽量两行。内部标记、汇报自述、空泛话术和修订记录在交付前检查，真实限制保留在页面上。
+
+## 公式与长段落如何变成主图
+
+[双页算例](tests/visual-story.json) 用原生柱形图和可编辑分式说明每件为什么节省 30 元，再用流程图解释首件为什么多等 10 分钟。按下方本地体验流程，将示例文件替换为 `tests/visual-story.json` 即可查看。
+
+助手负责提炼难点、核对参数并选择配图。脚本根据结构化输入生成原生图表和流程图，插图生成取决于当前环境。预览时只看标题和主图，检查能否复述同一结论。详见[难点图解与数学表达](references/visual_explanation.md)。
 
 ## 先试一句话
 
@@ -61,14 +67,14 @@
 
 | 环境 | 操作 |
 | --- | --- |
-| ChatGPT | 工作区支持 Plugin Creator 时，上传上方 ChatGPT ZIP 并请求注册为私有插件。其他方式见 [ChatGPT 接入指南](https://github.com/LianLian0915/ppt-architect/blob/v0.19.0/chatgpt/README_CHATGPT.md)。 |
+| ChatGPT | 工作区支持 Plugin Creator 时，上传上方 ChatGPT ZIP 并请求注册为私有插件。其他方式见 [ChatGPT 接入指南](https://github.com/LianLian0915/ppt-architect/blob/v0.20.0/chatgpt/README_CHATGPT.md)。 |
 | Antigravity | 解压技能包，保留 `ppt-architect/SKILL.md` 层级。在解压后的 ppt-architect 目录运行 `bash install.sh --agy`。 |
 | Codex | 使用同一个技能包，运行 `bash install.sh --codex`。 |
 | Windows PowerShell | 在技能目录运行 `.\install.ps1 -Target agy` 或 `.\install.ps1 -Target codex`。 |
 
 仅安装到当前项目时，从项目根目录运行安装脚本并指定 `--project` 或 `-Target project`。不指定安装范围时默认安装到两个用户目录。更新前备份自定义模板。已安装的旧版不会随仓库发布自动更新。
 
-ChatGPT 可用的文件处理、脚本执行和渲染能力取决于会话环境。缺少工具时仍可进行内容讨论与人工复核，未执行的检查会明确标出。需要本地 MCP 或独立网页面板时，使用源码仓库中的[交互审阅面板](https://github.com/LianLian0915/ppt-architect/tree/v0.19.0/review)。
+ChatGPT 可用的文件处理、脚本执行和渲染能力取决于会话环境。缺少工具时仍可进行内容讨论与人工复核，未执行的检查会明确标出。需要本地 MCP 或独立网页面板时，使用源码仓库中的[交互审阅面板](https://github.com/LianLian0915/ppt-architect/tree/v0.20.0/review)。
 
 ## 本地体验完整预览
 
