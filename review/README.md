@@ -1,6 +1,6 @@
-# PPT Architect 共用审阅台
+# PPT Architect
 
-在浏览器打开 [panel.html](panel.html) 可试用示例。审阅台把页面结构放在深蓝画布上，右侧显示排版问题，窄屏将问题移到预览下方。点击问题可定位对应页面。预览配色仅作用于示意图，源文件由审阅台只读处理。
+在浏览器打开 [panel.html](panel.html) 可试用示例。审阅面板把页面结构放在深蓝画布上，右侧显示排版问题，窄屏将问题移到预览下方。点击问题可定位对应页面。预览配色仅作用于示意图，源文件由审阅面板只读处理。
 
 界面根据实际 PPTX 的页面比例、元素位置和部分文字绘制结构示意。每页最多显示 24 个形状。检查范围包括元素碰撞、越界、估算内容溢出和显式字体。视觉密度提示在问题列表中标为「视觉建议」。需要核对实际渲染时可使用 `scripts/render_preview.py`。
 
@@ -40,7 +40,7 @@ python3 review/server.py --http
 
 该命令在回环地址 `127.0.0.1:8000` 提供 Streamable HTTP 的 `/mcp` 端点。通过已有的受控 HTTPS 网关发布此端点，保留上游回环 Host 和 MCP 请求头。网关应配置访问控制、文件上传请求体限制和速率限制。ChatGPT 内置连接采用工作区支持的身份验证方式。不要将个人或企业文件交给未经授权的部署。
 
-在 ChatGPT 的 Plugins 中添加自定义 MCP 服务器，填写其可访问的 HTTPS `/mcp` URL，然后启用插件并发起「打开 PPT Architect 审阅面板」。此接入需要工作区允许添加自定义 MCP 服务器。私有技能 ZIP 可以并行使用，审阅台由 MCP 连接提供。
+在 ChatGPT 的 Plugins 中添加自定义 MCP 服务器，填写其可访问的 HTTPS `/mcp` URL，然后启用插件并发起「打开 PPT Architect 审阅面板」。此接入需要工作区允许添加自定义 MCP 服务器。私有技能 ZIP 可以并行使用，审阅面板由 MCP 连接提供。
 
 - [OpenAI MCP 服务与自定义界面](https://developers.openai.com/plugins/build/app-quickstart)
 - [Google Antigravity MCP Apps](https://antigravity.google/docs/mcp-apps/)

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PPT Architect 审阅台</title>
+<title>PPT Architect</title>
 <style>
   :root {
     color-scheme: light;
@@ -97,7 +97,7 @@
 </style>
 <main>
   <header>
-    <div><h1>PPT Architect 审阅台</h1><p class="subtitle" id="source"></p></div>
+    <div><h1>PPT Architect</h1><p class="subtitle" id="source"></p></div>
     <div class="actions">
       <button id="sample" type="button">查看示例</button>
       <label class="pick">选择 PPTX<input id="file" type="file" accept=".pptx" aria-label="选择 PPTX" aria-describedby="hint" disabled></label>
@@ -520,7 +520,7 @@
     status.textContent = "浏览器演示。连接插件后可选择并检查自己的 PPTX。";
   } else {
     request("ui/initialize", {
-      appInfo: {name: "PPT Architect Review", version: "0.1.0"},
+      appInfo: {name: "PPT Architect", version: "0.1.0"},
       appCapabilities: {}, protocolVersion: "2026-01-26"
     }, 5000).then(result => {
       updateTheme(result.hostContext);

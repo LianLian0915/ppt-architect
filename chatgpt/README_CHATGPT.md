@@ -1,8 +1,8 @@
-# ChatGPT 接入 v0.18.0
+# ChatGPT 接入 v0.19.0
 
 与本地安装共用模板、脚本和确认流程。
 
-如需在对话中交互式审阅 PPTX，请参阅[共用审阅台的 ChatGPT 接入步骤](../review/README.md#chatgpt)。
+如需在对话中交互式审阅 PPTX，请参阅[交互审阅面板的 ChatGPT 接入步骤](../review/README.md#chatgpt)。
 
 ## 方式零（推荐）：使用 ChatGPT 私有插件（Plugin Creator）
 
@@ -28,7 +28,7 @@
 
 ## 方式一 自定义指令
 
-使用 GPT_INSTRUCTIONS.md 和 v0.18.0 完整资源包。仅粘贴指令无法得到母版和脚本。若环境支持文件解包和 Python，读取包内 skills/ppt-architect/ 并按 references/workflow.md 操作。交互预览下载到浏览器打开，编辑后回传 JSON。没有执行能力时仅提供实际可实现的成果。
+使用 GPT_INSTRUCTIONS.md 和 v0.19.0 完整资源包。仅粘贴指令无法得到母版和脚本。若环境支持文件解包和 Python，读取包内 skills/ppt-architect/ 并按 references/workflow.md 操作。交互预览下载到浏览器打开，编辑后回传 JSON。没有执行能力时仅提供实际可实现的成果。
 
 ## 方式二：挂载本地 MCP 插件（直接读写本机目录与调用本机字体）
 

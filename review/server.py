@@ -22,7 +22,7 @@ from qa_check_pptx import analyze_pptx
 URI = "ui://ppt-architect/review.html"
 MAX_FILE = 5 * 1024 * 1024
 MAX_EXPANDED = 64 * 1024 * 1024
-mcp = FastMCP("PPT Architect Review", host="127.0.0.1", stateless_http=True)
+mcp = FastMCP("PPT Architect", host="127.0.0.1", stateless_http=True)
 
 
 @mcp.resource(URI, mime_type="text/html;profile=mcp-app")
