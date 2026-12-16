@@ -30,7 +30,7 @@ function Install-SkillTo($DestDir) {
     New-Item -ItemType Directory -Force -Path $Examples | Out-Null
     Copy-Item -Force (Join-Path $ScriptDir "tests\*.json") $Examples
     Copy-Item -Force (Join-Path $ScriptDir "scripts\*.py") $ScriptsDest
-    Write-Host "[OK] 已安装 $SkillName (0.20.0) 到: $DestDir" -ForegroundColor Green
+    Write-Host "[OK] 已安装 $SkillName (0.21.0) 到: $DestDir" -ForegroundColor Green
 }
 
 switch ($Target) {

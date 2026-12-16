@@ -23,6 +23,10 @@
 
 按 [图解规范](visual_explanation.md) 从材料提炼视觉关系。在 story.json 中可以混用传统布局页和 visual 页，用同一个 audit 和 layouts.py 命令。可将 tests/visual-story.json 复制到独立目录体验两页案例。
 
+## 细节编辑与配图检查
+
+新建稿可使用 [可编辑框架与子项](visual_explanation.md) 中的 framework、gallery 和 items。生成后通过内容审阅查看独立配图与图解页数，检查是否连续多页只有文字或小卡片。预览可新增卡片、单独修改子项、切换形状和表格样式。正式 PPTX 中每个子项均可独立选择，复杂折线和文字标签需在移动模块后核对。
+
 ## 选型和预览
 
 1. 内容确认后将封面、原理、案例三页放在选型用 JSON 前三页，运行 python scripts/project.py samples slides/job/sample-input.json。发送 samples/vNNN/index.html，说明点击样张放大，下载偏好只代表选型。按主题编排不同的图文比例、视觉重心和对齐方式，元素可参考 tests/demo.json 的 variants 定义各主题位置和样式。已指定模板时省略。
