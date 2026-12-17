@@ -190,10 +190,21 @@ function picture(parent,s,t,live=false){
   return wrap;
 }
 const observer=new ResizeObserver(entries=>entries.forEach(({target})=>target.fit()));
+function detachPhoto(slide,e){
+  if(!e.webPhoto)return;
+  delete e.webPhoto;
+  if(e.id==='main')slide.elements=slide.elements.filter(o=>o.id!=='photo-credit'||o.role!=='credit');
+  const caption=slide.elements.find(o=>o.id===e.id.replace(/^picture/,'caption'));
+  if(caption?.text)caption.text=caption.text.replace(/^外部实景 · /,'');
+}
 function replaceImage(e){
   pick('image/jpeg,image/png',file=>{
     const reader=new FileReader();
-    reader.onload=()=>edit(()=>{e.src=reader.result});
+    reader.onload=()=>edit(()=>{
+      const slide=deck.slides.find(s=>s.elements.includes(e));
+      if(slide)detachPhoto(slide,e);
+      e.src=reader.result;
+    });
     reader.readAsDataURL(file);
   });
 }
@@ -287,7 +298,7 @@ function properties(){
     }),'number');
   }
   animationFields(p,s,e);
-  button(p,'删除元素',()=>edit(()=>{if(s.animations)s.animations=s.animations.filter(a=>a.target!==e.id);s.elements=s.elements.filter(a=>a!==e);if(s.links)s.links=s.links.filter(l=>![l.from,l.to].includes(e.id));selected=null;multi=[]}));
+  button(p,'删除元素',()=>edit(()=>{detachPhoto(s,e);if(s.animations)s.animations=s.animations.filter(a=>a.target!==e.id);s.elements=s.elements.filter(a=>a!==e);if(s.links)s.links=s.links.filter(l=>![l.from,l.to].includes(e.id));selected=null;multi=[]}));
 }
 function layout(s,v){
   const els=s.elements.filter(e=>!['title','subtitle','footer'].includes(e.role));

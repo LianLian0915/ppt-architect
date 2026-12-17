@@ -16,6 +16,8 @@ RESOURCES = (
     'assets/workflow.png',
     'scripts/planning.py',
     'scripts/storyline.py',
+    'scripts/photos.py',
+    'references/web_photos.md',
     'scripts/cards.py',
     'scripts/visual.py',
     'scripts/equations.py',

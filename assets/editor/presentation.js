@@ -101,6 +101,13 @@ function planningPanel(center){
     return box;
   }
   const coverage=payload.critique.coverage;
+  if(coverage?.external?.length){
+    const box=section('外部实景来源 · '+coverage.external.length+' 页');
+    for(const slide of deck.slides)for(const e of slide.elements){
+      const p=e.webPhoto;
+      if(p)line(box,slide.id,[p.title,p.author,p.license,p.page,p.licenseUrl].join(' · '));
+    }
+  }
   if(coverage?.pages>=4){
     const c=coverage, box=section('配图覆盖 · 正文 '+c.pages+' 页');
     node(box,'p','图解页 '+c.visuals.length+' / 建议 '+c.visualGoal+'　其中独立配图 '+c.images.length+' / 建议 '+c.imageGoal);

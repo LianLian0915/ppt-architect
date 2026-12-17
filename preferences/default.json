@@ -7,6 +7,7 @@
   "framing": "open",
   "figure": "large",
   "visualFirst": true,
+  "webPhotos": "auto",
   "targetVisualShare": 0.7,
   "targetImageShare": 0.3,
   "cardGeometry": "round",
