@@ -38,7 +38,7 @@ install_to() {
   cp "$SCRIPT_DIR/tests/"*.json "$target_dir/tests/"
   cp "$SCRIPT_DIR/scripts/"*.py "$target_dir/scripts/"
   chmod +x "$target_dir/scripts/"*.py
-  echo "[OK] 已安装 $SKILL_NAME (0.21.0) 到: $target_dir"
+  echo "[OK] 已安装 $SKILL_NAME (0.22.0) 到: $target_dir"
 }
 
 MODE="${1:---all}"
