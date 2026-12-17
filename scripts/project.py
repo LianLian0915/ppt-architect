@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 
+from photos import check_photo,credits
 from narrative import review,links_for
 from consistency import score
 from motion import validate_motion
@@ -99,6 +100,8 @@ def validate(deck, base, check_template=True):
                     if e.get('poster'):
                         e['poster']=image_uri(base64.b64decode(e['poster'].split(',',1)[1],validate=True))
                 else:
+                    if 'webPhoto' in e:
+                        check_photo(e['webPhoto'],data)
                     e['src'] = image_uri(data)
             if t == 'formula':
                 formula(e['omml'])
@@ -126,7 +129,7 @@ def fingerprint(deck):
     for f in [MASTER/'master.pptx', MASTER/'bg-1.png', MASTER/'bg-2.png',
               EDITOR/'index.html', EDITOR/'editor.js', EDITOR/'features.js', EDITOR/'presentation.js', Path(__file__).with_name('narrative.py'), Path(__file__).with_name('export_pptx.py'), Path(__file__).with_name('rewrite.py')]:
         h.update(f.read_bytes())
-    for script in ('cards.py','visual.py','equations.py','storyline.py','planning.py','motion.py','consistency.py','extract_template.py'):
+    for script in ('photos.py','cards.py','visual.py','equations.py','storyline.py','planning.py','motion.py','consistency.py','extract_template.py'):
         h.update(Path(__file__).with_name(script).read_bytes())
     return h.hexdigest()
 
@@ -184,6 +187,9 @@ def preview(path, samples=False, compare=None):
     save(version/'deck.json',deck)
     save(version/'changes.json',diff(previous or payload['before'] or {'slides':[]},deck))
     save(version/'review.json',critique)
+    photos=[item for page in deck['slides'] for item in credits(page)]
+    if photos:
+        save(version/'photo-sources.json',photos)
     if 'planning' in deck:
         save(version/'argument-map.json',deck['planning']['nodes'])
     save(version/'design.json',design)

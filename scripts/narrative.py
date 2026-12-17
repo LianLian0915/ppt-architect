@@ -21,6 +21,8 @@ def review(deck):
         if not deck.get('source') and not page.get('locked') and (
                 deck.get('planningRequired') or deck.get('planning') or deck.get('editorialReview')=='strict'):
             check_copy(page,warn)
+        if any(e.get('webPhoto') for e in els) and '外部实景' not in body:
+            warn('photoCredit','为外部实景添加可见图注，避免被误认为本项目照片')
         outline.append(dict(page=pid,title=title,claim=page.get('claim',''),
                             evidence=page.get('evidence',''),transition=page.get('transition','')))
         if page.get('cover') or deck.get('source') or page.get('layout') in ['T02','T18']:

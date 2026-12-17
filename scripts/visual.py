@@ -29,8 +29,10 @@ def compose_visual(page):
         width=(1154-gap*(len(pictures)-1))//len(pictures)
         for i,pic in enumerate(pictures):
             x=63+i*(width+gap)
-            add(f'picture{i+1}',x,158,width,306,type='image',src=pic['src'],fit=pic.get('fit','contain'))
-            add(f'caption{i+1}',x,474,width,62,text=pic['caption'],size=22,align='center',bold=True)
+            extra={'webPhoto':pic['webPhoto']} if 'webPhoto' in pic else {}
+            add(f'picture{i+1}',x,158,width,306,type='image',src=pic['src'],fit=pic.get('fit','contain'),**extra)
+            caption=('外部实景 · ' if extra else '')+pic['caption']
+            add(f'caption{i+1}',x,474,width,62,text=caption,size=22,align='center',bold=True)
         add('takeaway',63,548,1154,88,text=v['takeaway'],size=28,align='center',bold=True,color='#102F83')
     elif kind=='framework':
         framework(v,elements,slide)
@@ -62,7 +64,13 @@ def compose_visual(page):
             raise ValueError('请写明图解含义和结论')
         if kind=='chart':
             main.setdefault('insight',v['takeaway'])
-        add('main',63,160,706,460,**main)
+        if kind=='image' and 'webPhoto' in main:
+            photo=main['webPhoto']
+            add('main',63,160,706,422,**main)
+            add('photo-credit',63,588,706,64,role='credit',text='外部实景 · '+photo['author']+' · '+photo['license'],
+                size=17,align='center')
+        else:
+            add('main',63,160,706,460,**main)
         if 'formula' in v:
             add('equation',793,168,424,160,**{'size':42,'align':'center','color':'#102F83',
                                            **v['formula'],'type':'formula'})
@@ -113,6 +121,7 @@ def coverage(deck):
     if deck.get('source') or (deck.get('planning') or {}).get('mode')=='faithful':
         return None
     content=[p for p in deck['slides'] if not p.get('cover') and p.get('layout') not in ('T02','T18')]
+    external=[]
     images=[]
     visuals=[]
     candidates=[]
@@ -123,6 +132,8 @@ def coverage(deck):
         image=any(e['type']=='image' and e.get('src') and large(e) for e in els)
         diagram=bool(p.get('links'))
         chart=any(e['type']=='chart' and large(e) for e in els)
+        if any(e['type']=='image' and 'webPhoto' in e for e in els):
+            external.append(p['id'])
         if image:
             images.append(p['id'])
         if image or chart or diagram:
@@ -130,6 +141,6 @@ def coverage(deck):
         if not (image or chart or diagram or p.get('locked')):
             candidates.append(p['id'])
     n=len(content)
-    return dict(pages=n,images=images,visuals=visuals,candidates=candidates,
+    return dict(pages=n,external=external,images=images,visuals=visuals,candidates=candidates,
                 imageGoal=math.ceil(n*hints.get('targetImageShare',.3)) if n>=4 else 0,
                 visualGoal=math.ceil(n*hints.get('targetVisualShare',.7)) if n>=4 else 0)

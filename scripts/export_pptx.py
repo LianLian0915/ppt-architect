@@ -15,6 +15,7 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Pt
 
+from photos import notes as slide_notes
 from equations import bounds,styled
 from narrative import links_for,review
 from project import digest, MASTER, check, formula, project_themes, save, read
@@ -280,7 +281,7 @@ def export(path):
             if box:
                 draw(slide,box,t,prs.slide_width/1280,prs.slide_height/720)
         apply_motion(slide,s,shape_ids)
-        slide.notes_slide.notes_text_frame.text = s.get('notes','')
+        slide.notes_slide.notes_text_frame.text = slide_notes(s)
     target = path.parent/'output'
     target.mkdir(exist_ok=True)
     file = target/(state['version']+'.pptx')

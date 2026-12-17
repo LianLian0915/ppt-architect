@@ -6,6 +6,7 @@
     "editorialReview":{"enum":["strict","advisory"]},
     "planning":{"type":"object"},
     "designHints":{"type":"object","properties":{
+      "webPhotos":{"enum":["auto","off"]},
       "targetVisualShare":{"type":"number","minimum":0,"maximum":1},
       "targetImageShare":{"type":"number","minimum":0,"maximum":1},
       "maxNarrativeLinesPerBox":{"type":"integer","minimum":1}}},
@@ -50,6 +51,7 @@
         "focus":{"type":"integer","minimum":0},"highlights":{"type":"array","items":{"type":"integer","minimum":0}},
         "ratio":{"type":"number","exclusiveMinimum":0},
         "crop":{"type":"object","additionalProperties":{"type":"number","minimum":0,"exclusiveMaximum":1}},
+        "webPhoto":{"type":"object"},
         "geometry":{"enum":["square","round","pill","diagonal","snip"]},
         "tableStyle":{"enum":["classic","soft","striped","minimal"]},
         "labels":{"type":"boolean"},
